@@ -14,7 +14,7 @@ describe('BankAccount e2e test', () => {
   const bankAccountPageUrl = '/bank-account-my-suffix';
   let username: string;
   let password: string;
-  const bankAccountSample = { name: 'govern geez', balance: 2686.52 };
+  const bankAccountSample = { name: 'however', balance: 18758.87 };
 
   let bankAccount;
 
@@ -77,9 +77,7 @@ describe('BankAccount e2e test', () => {
         cy.getEntityCreateUpdateHeading('BankAccount');
         cy.get(entityCreateSaveButtonSelector).should('exist');
         cy.get(entityCreateCancelButtonSelector).click();
-        cy.wait('@entitiesRequest').then(({ response }) => {
-          expect(response?.statusCode).to.equal(200);
-        });
+        cy.wait('@entitiesRequest').its('response.statusCode').should('eq', 200);
         cy.location('pathname').should('eq', bankAccountPageUrl);
       });
     });
@@ -115,9 +113,7 @@ describe('BankAccount e2e test', () => {
         cy.get(entityDetailsButtonSelector).first().click();
         cy.getEntityDetailsHeading('bankAccount');
         cy.get(entityDetailsBackButtonSelector).click();
-        cy.wait('@entitiesRequest').then(({ response }) => {
-          expect(response?.statusCode).to.equal(200);
-        });
+        cy.wait('@entitiesRequest').its('response.statusCode').should('eq', 200);
         cy.location('pathname').should('eq', bankAccountPageUrl);
       });
 
@@ -126,9 +122,7 @@ describe('BankAccount e2e test', () => {
         cy.getEntityCreateUpdateHeading('BankAccount');
         cy.get(entityCreateSaveButtonSelector).should('exist');
         cy.get(entityCreateCancelButtonSelector).click();
-        cy.wait('@entitiesRequest').then(({ response }) => {
-          expect(response?.statusCode).to.equal(200);
-        });
+        cy.wait('@entitiesRequest').its('response.statusCode').should('eq', 200);
         cy.location('pathname').should('eq', bankAccountPageUrl);
       });
 
@@ -136,9 +130,7 @@ describe('BankAccount e2e test', () => {
         cy.get(entityEditButtonSelector).first().click();
         cy.getEntityCreateUpdateHeading('BankAccount');
         cy.get(entityCreateSaveButtonSelector).click();
-        cy.wait('@entitiesRequest').then(({ response }) => {
-          expect(response?.statusCode).to.equal(200);
-        });
+        cy.wait('@entitiesRequest').its('response.statusCode').should('eq', 200);
         cy.location('pathname').should('eq', bankAccountPageUrl);
       });
 
@@ -146,14 +138,9 @@ describe('BankAccount e2e test', () => {
         cy.get(entityDeleteButtonSelector).last().click();
         cy.getEntityDeleteDialogHeading('bankAccount').should('exist');
         cy.get(entityConfirmDeleteButtonSelector).click();
-        cy.wait('@deleteEntityRequest').then(({ response }) => {
-          expect(response?.statusCode).to.equal(204);
-        });
-        cy.wait('@entitiesRequest').then(({ response }) => {
-          expect(response?.statusCode).to.equal(200);
-        });
+        cy.wait('@deleteEntityRequest').its('response.statusCode').should('eq', 204);
+        cy.wait('@entitiesRequest').its('response.statusCode').should('eq', 200);
         cy.location('pathname').should('eq', bankAccountPageUrl);
-
         bankAccount = undefined;
       });
     });
@@ -167,42 +154,42 @@ describe('BankAccount e2e test', () => {
     });
 
     it('should create an instance of BankAccount', () => {
-      cy.get(`[data-cy="name"]`).type('afore task across');
-      cy.get(`[data-cy="name"]`).should('have.value', 'afore task across');
+      cy.get(`[data-cy="name"]`).type('yowza', { parseSpecialCharSequences: false });
+      cy.get(`[data-cy="name"]`).should('have.value', 'yowza');
 
-      cy.get(`[data-cy="bankNumber"]`).type('2166');
-      cy.get(`[data-cy="bankNumber"]`).should('have.value', '2166');
+      cy.get(`[data-cy="bankNumber"]`).type('16267', { parseSpecialCharSequences: false });
+      cy.get(`[data-cy="bankNumber"]`).should('have.value', '16267');
 
-      cy.get(`[data-cy="agencyNumber"]`).type('5890');
-      cy.get(`[data-cy="agencyNumber"]`).should('have.value', '5890');
+      cy.get(`[data-cy="agencyNumber"]`).type('13348', { parseSpecialCharSequences: false });
+      cy.get(`[data-cy="agencyNumber"]`).should('have.value', '13348');
 
-      cy.get(`[data-cy="lastOperationDuration"]`).type('5774.95');
-      cy.get(`[data-cy="lastOperationDuration"]`).should('have.value', '5774.95');
+      cy.get(`[data-cy="lastOperationDuration"]`).type('27958.9', { parseSpecialCharSequences: false });
+      cy.get(`[data-cy="lastOperationDuration"]`).should('have.value', '27958.9');
 
-      cy.get(`[data-cy="meanOperationDuration"]`).type('27458.61');
-      cy.get(`[data-cy="meanOperationDuration"]`).should('have.value', '27458.61');
+      cy.get(`[data-cy="meanOperationDuration"]`).type('8932.32', { parseSpecialCharSequences: false });
+      cy.get(`[data-cy="meanOperationDuration"]`).should('have.value', '8932.32');
 
-      cy.get(`[data-cy="balance"]`).type('16655.1');
-      cy.get(`[data-cy="balance"]`).should('have.value', '16655.1');
+      cy.get(`[data-cy="balance"]`).type('4439.13', { parseSpecialCharSequences: false });
+      cy.get(`[data-cy="balance"]`).should('have.value', '4439.13');
 
-      cy.get(`[data-cy="openingDay"]`).type('2015-08-04');
+      cy.get(`[data-cy="openingDay"]`).type('2015-08-05', { parseSpecialCharSequences: false });
       cy.get(`[data-cy="openingDay"]`).blur();
-      cy.get(`[data-cy="openingDay"]`).should('have.value', '2015-08-04');
+      cy.get(`[data-cy="openingDay"]`).should('have.value', '2015-08-05');
 
-      cy.get(`[data-cy="lastOperationDate"]`).type('2015-08-04T15:25');
+      cy.get(`[data-cy="lastOperationDate"]`).type('2015-08-04T15:11', { parseSpecialCharSequences: false });
       cy.get(`[data-cy="lastOperationDate"]`).blur();
-      cy.get(`[data-cy="lastOperationDate"]`).should('have.value', '2015-08-04T15:25');
+      cy.get(`[data-cy="lastOperationDate"]`).should('have.value', '2015-08-04T15:11');
 
       cy.get(`[data-cy="active"]`).should('not.be.checked');
       cy.get(`[data-cy="active"]`).click();
       cy.get(`[data-cy="active"]`).should('be.checked');
 
-      cy.get(`[data-cy="accountType"]`).select('SAVINGS');
+      cy.get(`[data-cy="accountType"]`).select('CHECKING');
 
       cy.setFieldImageAsBytesOfEntity('attachment', 'integration-test.png', 'image/png');
 
-      cy.get(`[data-cy="description"]`).type('../fake-data/blob/hipster.txt');
-      cy.get(`[data-cy="description"]`).invoke('val').should('match', new RegExp('../fake-data/blob/hipster.txt'));
+      cy.get(`[data-cy="description"]`).type('../fake-data/blob/hipster.txt', { parseSpecialCharSequences: false });
+      cy.get(`[data-cy="description"]`).should('have.value', '../fake-data/blob/hipster.txt');
 
       // The blob fields are validated asynchronously; wait for the form to become valid
       // (save button enabled) instead of a fixed delay before submitting.
@@ -213,9 +200,7 @@ describe('BankAccount e2e test', () => {
         expect(response?.statusCode).to.equal(201);
         bankAccount = response.body;
       });
-      cy.wait('@entitiesRequest').then(({ response }) => {
-        expect(response?.statusCode).to.equal(200);
-      });
+      cy.wait('@entitiesRequest').its('response.statusCode').should('eq', 200);
       cy.location('pathname').should('eq', bankAccountPageUrl);
     });
   });

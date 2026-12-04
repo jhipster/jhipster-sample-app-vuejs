@@ -9,7 +9,7 @@ const Settings = () => import('@/account/settings/settings.vue');
 
 export default [
   {
-    path: '/register',
+    path: '/account/register',
     name: 'Register',
     component: Register,
   },

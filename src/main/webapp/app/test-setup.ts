@@ -1,4 +1,5 @@
-import { beforeAll } from 'vitest';
+import { afterEach, beforeAll, beforeEach, vi } from 'vitest';
+import { format } from 'node:util';
 import { createI18n } from 'vue-i18n';
 
 import { config } from '@vue/test-utils';
@@ -19,4 +20,23 @@ beforeAll(() => {
       fallbackWarn: false,
     }),
   );
+});
+
+// A warning or an error printed, of Vue or of the application, fails the test that prints it: a test that expects one mocks the console.
+// The test fails once it ends: an error thrown by the console would stop Vue in the middle of its warning, which would hide its next ones.
+let printed: Error[] = [];
+
+beforeEach(() => {
+  printed = [];
+  for (const method of ['warn', 'error'] as const) {
+    vi.spyOn(console, method).mockImplementation((...args: unknown[]) => {
+      printed.push(new Error(format(...args)));
+    });
+  }
+});
+
+afterEach(() => {
+  if (printed.length > 0) {
+    throw printed[0];
+  }
 });

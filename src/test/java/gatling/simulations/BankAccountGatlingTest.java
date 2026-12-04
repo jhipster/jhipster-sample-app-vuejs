@@ -20,7 +20,7 @@ import java.util.Optional;
 /**
  * Performance test for the BankAccount entity.
  *
- * @see <a href="https://github.com/jhipster/generator-jhipster/tree/v9.5.0/generators/gatling#logging-tips">Logging tips</a>
+ * @see <a href="https://github.com/jhipster/generator-jhipster/tree/v10.0.0-beta.0/generators/gatling#logging-tips">Logging tips</a>
  */
 public class BankAccountGatlingTest extends Simulation {
 
@@ -34,7 +34,7 @@ public class BankAccountGatlingTest extends Simulation {
         .acceptLanguageHeader("fr,fr-fr;q=0.8,en-us;q=0.5,en;q=0.3")
         .connectionHeader("keep-alive")
         .userAgentHeader("Mozilla/5.0 (Macintosh; Intel Mac OS X 10.10; rv:33.0) Gecko/20100101 Firefox/33.0")
-        .silentResources(); // Silence all resources like css or js so they don't clutter the results
+        .silentResources(); // Silence all resources like CSS or JS so they don't clutter the results
 
     Map<String, String> headersHttp = Map.of("Accept", "application/json");
 
@@ -67,20 +67,7 @@ public class BankAccountGatlingTest extends Simulation {
                         .headers(headersHttpAuthenticated)
                         .body(
                             StringBody(
-                                "{" +
-                                    "\"name\": \"SAMPLE_TEXT\"" +
-                                    ", \"bankNumber\": 0" +
-                                    ", \"agencyNumber\": 0" +
-                                    ", \"lastOperationDuration\": 0" +
-                                    ", \"meanOperationDuration\": 0" +
-                                    ", \"balance\": 0" +
-                                    ", \"openingDay\": \"2020-01-01T00:00:00.000Z\"" +
-                                    ", \"lastOperationDate\": \"2020-01-01T00:00:00.000Z\"" +
-                                    ", \"active\": null" +
-                                    ", \"accountType\": \"CHECKING\"" +
-                                    ", \"attachment\": null" +
-                                    ", \"description\": null" +
-                                    "}"
+                                "{\"name\":\"ack topsail under\",\"bankNumber\":9996,\"agencyNumber\":19660,\"lastOperationDuration\":31911.85,\"meanOperationDuration\":23826.02,\"balance\":12203.66,\"openingDay\":\"2015-08-05\",\"lastOperationDate\":\"2015-08-05T11:54:00.000Z\",\"active\":true,\"accountType\":\"SAVINGS\",\"attachment\":\"Li4vZmFrZS1kYXRhL2Jsb2IvaGlwc3Rlci5wbmc=\",\"attachmentContentType\":\"unknown\",\"description\":\"Li4vZmFrZS1kYXRhL2Jsb2IvaGlwc3Rlci50eHQ=\"}"
                             )
                         )
                         .asJson()

@@ -1,4 +1,6 @@
 import js from '@eslint/js';
+import stylistic from '@stylistic/eslint-plugin';
+import vitest from '@vitest/eslint-plugin';
 import { defineConfig } from 'eslint/config';
 import cypress from 'eslint-plugin-cypress';
 import prettier from 'eslint-plugin-prettier/recommended';
@@ -31,36 +33,57 @@ export default defineConfig(
   {
     files: ['**/*.vue'],
     languageOptions: {
-      parserOptions: { parser: '@typescript-eslint/parser' },
+      parserOptions: { parser: tseslint.parser },
       globals: { ...globals.browser },
+    },
+    rules: {
+      // TypeScript checks the undefined names, as typescript-eslint leaves it to it in .ts files.
+      'no-undef': 'off',
     },
   },
   {
     files: ['src/main/webapp/**/*.vue', 'src/main/webapp/**/*.ts'],
+    plugins: {
+      '@stylistic': stylistic,
+    },
     languageOptions: {
       globals: { ...globals.browser },
     },
     rules: {
-      'no-console': process.env.NODE_ENV === 'production' ? 'warn' : 'off',
       'no-debugger': process.env.NODE_ENV === 'production' ? 'warn' : 'off',
       'vue/multi-word-component-names': 'off',
       '@typescript-eslint/no-explicit-any': 'off',
       '@typescript-eslint/no-unused-vars': 'off',
-      '@typescript-eslint/explicit-module-boundary-types': 'off',
-      '@typescript-eslint/no-empty-function': 'off',
       '@typescript-eslint/ban-ts-comment': 'off',
-      '@typescript-eslint/no-var-requires': 'off',
+      '@typescript-eslint/no-require-imports': 'off',
       '@typescript-eslint/consistent-type-imports': 'error',
-      'vue/no-v-text-v-html-on-component': ['error', { allow: ['router-link', 'b-alert', 'b-badge', 'b-button', 'b-link'] }],
+      'vue/no-v-text-v-html-on-component': ['error', { allow: ['router-link', 'b-alert', 'b-button', 'b-link'] }],
       'vue/no-reserved-component-names': 'off',
       'vue/attributes-order': 'off',
+      '@typescript-eslint/member-ordering': [
+        'error',
+        {
+          default: ['static-field', 'instance-field', 'constructor', 'static-method', 'instance-method'],
+        },
+      ],
+      '@typescript-eslint/no-shadow': 'error',
+      '@stylistic/spaced-comment': ['warn', 'always'],
+      'guard-for-in': 'error',
+      'no-labels': 'error',
+      'no-caller': 'error',
+      'no-bitwise': 'error',
+      'no-console': ['error', { allow: ['warn', 'error'] }],
+      'no-new-wrappers': 'error',
+      'no-eval': 'error',
+      'no-new': 'error',
+      radix: 'error',
+      eqeqeq: ['error', 'always', { null: 'ignore' }],
+      'object-shorthand': ['error', 'always', { avoidExplicitReturnArrows: true }],
     },
   },
   {
     files: ['src/main/webapp/**/*.spec.ts'],
-    rules: {
-      '@typescript-eslint/no-empty-function': 'off',
-    },
+    extends: [vitest.configs.recommended],
   },
   {
     files: ['src/test/javascript/cypress/**/*.ts'],

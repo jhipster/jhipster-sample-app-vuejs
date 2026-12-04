@@ -1,8 +1,5 @@
 import { Authority } from '@/shared/jhipster/constants';
 
-const JhiUserManagementComponent = () => import('@/admin/user-management/user-management.vue');
-const JhiUserManagementViewComponent = () => import('@/admin/user-management/user-management-view.vue');
-const JhiUserManagementEditComponent = () => import('@/admin/user-management/user-management-edit.vue');
 const JhiDocsComponent = () => import('@/admin/docs/docs.vue');
 const JhiConfigurationComponent = () => import('@/admin/configuration/configuration.vue');
 const JhiHealthComponent = () => import('@/admin/health/health.vue');
@@ -10,30 +7,7 @@ const JhiLogsComponent = () => import('@/admin/logs/logs.vue');
 const JhiMetricsComponent = () => import('@/admin/metrics/metrics.vue');
 
 export default [
-  {
-    path: '/admin/user-management',
-    name: 'JhiUser',
-    component: JhiUserManagementComponent,
-    meta: { authorities: [Authority.ADMIN] },
-  },
-  {
-    path: '/admin/user-management/new',
-    name: 'JhiUserCreate',
-    component: JhiUserManagementEditComponent,
-    meta: { authorities: [Authority.ADMIN] },
-  },
-  {
-    path: '/admin/user-management/:userId/edit',
-    name: 'JhiUserEdit',
-    component: JhiUserManagementEditComponent,
-    meta: { authorities: [Authority.ADMIN] },
-  },
-  {
-    path: '/admin/user-management/:userId/view',
-    name: 'JhiUserView',
-    component: JhiUserManagementViewComponent,
-    meta: { authorities: [Authority.ADMIN] },
-  },
+  // jhipster-needle-add-admin-route - JHipster will add the administration routes here
   {
     path: '/admin/docs',
     name: 'JhiDocsComponent',

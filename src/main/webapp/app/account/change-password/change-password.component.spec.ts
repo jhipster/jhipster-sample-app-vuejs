@@ -2,8 +2,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { computed } from 'vue';
 
 import { createTestingPinia } from '@pinia/testing';
-import { shallowMount } from '@vue/test-utils';
+import { type VueWrapper, flushPromises, shallowMount } from '@vue/test-utils';
 import axios from 'axios';
+
+import { currentAccountKey } from '@/config/injection-keys';
+import { formValues, setAllValues } from '@/testing/stubs';
 
 import ChangePassword from './change-password.vue';
 
@@ -18,29 +21,54 @@ const axiosStub = {
 
 describe('ChangePassword Component', () => {
   let changePassword: ChangePasswordComponentType;
+  let wrapper: VueWrapper<ChangePasswordComponentType>;
 
   beforeEach(() => {
     axiosStub.get.mockResolvedValue({});
     axiosStub.post.mockReset();
 
-    const wrapper = shallowMount(ChangePassword, {
+    wrapper = shallowMount(ChangePassword, {
       global: {
         plugins: [pinia],
         provide: {
-          currentUsername: computed(() => 'username'),
+          [currentAccountKey as symbol]: { username: computed(() => 'username') },
         },
       },
     });
     changePassword = wrapper.vm;
   });
 
-  it('should show error if passwords do not match', () => {
+  it('should mark a field as invalid only once it is touched', async () => {
     // GIVEN
-    changePassword.resetPassword = { newPassword: 'password1', confirmPassword: 'password2' };
+    const currentPassword = wrapper.find('#currentPassword');
+    expect(currentPassword.classes()).not.toContain('is-invalid');
+    expect(currentPassword.classes()).not.toContain('is-valid');
+    expect(currentPassword.classes()).not.toContain('is-touched');
+
+    // WHEN
+    await currentPassword.trigger('blur');
+
+    // THEN
+    expect(currentPassword.classes()).toContain('is-invalid');
+    expect(currentPassword.classes()).toContain('is-touched');
+
+    // WHEN
+    await currentPassword.setValue('password1');
+
+    // THEN
+    expect(currentPassword.classes()).toContain('is-valid');
+  });
+
+  it('should not send passwords that do not match', async () => {
+    // GIVEN
+    changePassword.resetPassword = { currentPassword: 'password1', newPassword: 'password1', confirmPassword: 'password2' };
+    await changePassword.$nextTick();
     // WHEN
     changePassword.changePassword();
+    await changePassword.$nextTick();
     // THEN
-    expect(changePassword.doNotMatch).toBe('ERROR');
+    expect(axiosStub.post).not.toHaveBeenCalled();
+    expect(wrapper.find('#confirmPassword').classes()).toContain('is-invalid');
     expect(changePassword.error).toBeNull();
     expect(changePassword.success).toBeNull();
   });
@@ -49,6 +77,7 @@ describe('ChangePassword Component', () => {
     // GIVEN
     changePassword.resetPassword = { currentPassword: 'password1', newPassword: 'password1', confirmPassword: 'password1' };
     axiosStub.post.mockResolvedValue({});
+    await changePassword.$nextTick();
 
     // WHEN
     changePassword.changePassword();
@@ -60,7 +89,6 @@ describe('ChangePassword Component', () => {
       newPassword: 'password1',
     });
 
-    expect(changePassword.doNotMatch).toBeNull();
     expect(changePassword.error).toBeNull();
     expect(changePassword.success).toBe('OK');
   });
@@ -69,15 +97,33 @@ describe('ChangePassword Component', () => {
     // GIVEN
     changePassword.resetPassword = { currentPassword: 'password1', newPassword: 'password1', confirmPassword: 'password1' };
     axiosStub.post.mockRejectedValue({});
+    await changePassword.$nextTick();
 
     // WHEN
     changePassword.changePassword();
     await changePassword.$nextTick();
 
     // THEN
-    expect(changePassword.doNotMatch).toBeNull();
     expect(changePassword.success).toBeNull();
     await changePassword.$nextTick();
     expect(changePassword.error).toBe('ERROR');
+  });
+
+  it('should show the errors of the form and change the password', async () => {
+    // GIVEN
+    axiosStub.post.mockResolvedValue({});
+
+    // WHEN
+    await setAllValues(wrapper, 'input', formValues);
+    await wrapper.find('form').trigger('submit');
+    await flushPromises();
+
+    // THEN
+    expect(wrapper.find('#password-title').exists()).toBe(true);
+    expect(axiosStub.post).toHaveBeenCalledWith('api/account/change-password', {
+      currentPassword: 'jhi@pster.net',
+      newPassword: 'jhi@pster.net',
+    });
+    expect(changePassword.success).toBe('OK');
   });
 });

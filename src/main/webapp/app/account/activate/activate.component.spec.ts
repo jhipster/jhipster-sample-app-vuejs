@@ -1,14 +1,13 @@
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { createTestingPinia } from '@pinia/testing';
-import { type ComponentMountingOptions, shallowMount } from '@vue/test-utils';
+import { type ComponentMountingOptions, RouterLinkStub, flushPromises, shallowMount } from '@vue/test-utils';
 import axios from 'axios';
 
 import Activate from './activate.vue';
 
 type ActivateComponentType = InstanceType<typeof Activate>;
 
-const route = { query: { key: 'key' } };
+const route: { query: { key: string | string[] } } = { query: { key: 'key' } };
 
 vi.mock('vue-router', () => ({
   useRoute: () => route,
@@ -21,12 +20,12 @@ const axiosStub = {
 
 describe('Activate Component', () => {
   let activate: ActivateComponentType;
-  let mountOptions: ComponentMountingOptions<ActivateComponentType>;
+  let mountOptions: ComponentMountingOptions<typeof Activate>;
 
   beforeEach(() => {
     mountOptions = {
       global: {
-        plugins: [createTestingPinia()],
+        stubs: { 'router-link': RouterLinkStub },
       },
     };
   });
@@ -55,5 +54,18 @@ describe('Activate Component', () => {
 
     expect(activate.error).toBeFalsy();
     expect(activate.success).toBeTruthy();
+    await flushPromises();
+    expect(wrapper.findComponent(RouterLinkStub).props('to')).toBe('/login');
+  });
+
+  it('should activate with the first key of the route', async () => {
+    axiosStub.get.mockResolvedValue({});
+    route.query.key = ['first', 'second'];
+
+    const wrapper = shallowMount(Activate, mountOptions);
+    await wrapper.vm.$nextTick();
+
+    expect(axiosStub.get).toHaveBeenLastCalledWith(expect.stringContaining('key=first'));
+    route.query.key = 'key';
   });
 });

@@ -25,14 +25,6 @@ public interface BankAccountService {
     BankAccountDTO update(BankAccountDTO bankAccountDTO);
 
     /**
-     * Partially updates a bankAccount.
-     *
-     * @param bankAccountDTO the entity to update partially.
-     * @return the persisted entity.
-     */
-    Optional<BankAccountDTO> partialUpdate(BankAccountDTO bankAccountDTO);
-
-    /**
      * Get all the bankAccounts with eager load of many-to-many relationships.
      *
      * @return the list of entities.

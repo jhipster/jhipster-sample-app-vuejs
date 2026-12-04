@@ -3,29 +3,23 @@
     <h2 id="page-heading" data-cy="BankAccountHeading">
       <span id="bank-account-my-suffix">{{ t$('jhipsterSampleApplicationVueApp.testRootBankAccount.home.title') }}</span>
       <div class="d-flex justify-content-end">
-        <button class="btn btn-info me-2" @click="handleSyncList" :disabled="isFetching">
-          <font-awesome-icon icon="sync" :spin="isFetching"></font-awesome-icon>
+        <button class="btn btn-info me-2" @click="reload" :disabled="isFetching">
+          <font-awesome-icon icon="arrows-rotate" :spin="isFetching"></font-awesome-icon>
           <span>{{ t$('jhipsterSampleApplicationVueApp.testRootBankAccount.home.refreshListLabel') }}</span>
         </button>
         <router-link :to="{ name: 'BankAccountMySuffixCreate' }" custom v-slot="{ navigate }">
-          <button
-            @click="navigate"
-            id="jh-create-entity"
-            data-cy="entityCreateButton"
-            class="btn btn-primary jh-create-entity create-bank-account-my-suffix"
-          >
+          <button @click="navigate" id="jh-create-entity" data-cy="entityCreateButton" class="btn btn-primary">
             <font-awesome-icon icon="plus"></font-awesome-icon>
             <span>{{ t$('jhipsterSampleApplicationVueApp.testRootBankAccount.home.createLabel') }}</span>
           </button>
         </router-link>
       </div>
     </h2>
-    <br />
     <div class="alert alert-warning" v-if="!isFetching && bankAccounts?.length === 0">
       <span>{{ t$('jhipsterSampleApplicationVueApp.testRootBankAccount.home.notFound') }}</span>
     </div>
     <div class="table-responsive" v-if="bankAccounts?.length > 0">
-      <table class="table table-striped" aria-describedby="bankAccounts">
+      <table class="table table-striped" aria-describedby="page-heading">
         <thead>
           <tr>
             <th scope="col">
@@ -87,14 +81,16 @@
             <td>{{ bankAccount.meanOperationDuration }}</td>
             <td>{{ bankAccount.balance }}</td>
             <td>{{ bankAccount.openingDay }}</td>
-            <td>{{ formatDateShort(bankAccount.lastOperationDate) || '' }}</td>
+            <td>{{ dateFormat.formatDateShort(bankAccount.lastOperationDate) || '' }}</td>
             <td>{{ bankAccount.active }}</td>
             <td>{{ t$('jhipsterSampleApplicationVueApp.BankAccountType.' + bankAccount.accountType) }}</td>
             <td>
-              <a v-if="bankAccount.attachment" @click="openFile(bankAccount.attachmentContentType, bankAccount.attachment)">{{
+              <a v-if="bankAccount.attachment" @click="dataUtils.openFile(bankAccount.attachmentContentType, bankAccount.attachment)">{{
                 t$('entity.action.open')
               }}</a>
-              <span v-if="bankAccount.attachment">{{ bankAccount.attachmentContentType }}, {{ byteSize(bankAccount.attachment) }}</span>
+              <span v-if="bankAccount.attachment"
+                >{{ bankAccount.attachmentContentType }}, {{ dataUtils.byteSize(bankAccount.attachment) }}</span
+              >
             </td>
             <td>{{ bankAccount.description }}</td>
             <td>
@@ -118,11 +114,11 @@
                   v-slot="{ navigate }"
                 >
                   <button @click="navigate" class="btn btn-primary btn-sm edit" data-cy="entityEditButton">
-                    <font-awesome-icon icon="pencil-alt"></font-awesome-icon>
+                    <font-awesome-icon icon="pencil"></font-awesome-icon>
                     <span class="d-none d-md-inline">{{ t$('entity.action.edit') }}</span>
                   </button>
                 </router-link>
-                <b-button @click="prepareRemove(bankAccount)" variant="danger" class="btn btn-sm" data-cy="entityDeleteButton">
+                <b-button @click="prepareRemove(bankAccount)" variant="danger" size="sm" data-cy="entityDeleteButton">
                   <font-awesome-icon icon="trash"></font-awesome-icon>
                   <span class="d-none d-md-inline">{{ t$('entity.action.delete') }}</span>
                 </b-button>
@@ -132,28 +128,26 @@
         </tbody>
       </table>
     </div>
-    <b-modal ref="removeEntity" id="removeEntity">
+    <b-modal ref="removeEntity" id="removeEntity" title-tag="h4">
       <template #title>
-        <span id="jhipsterSampleApplicationVueApp.testRootBankAccount.delete.question" data-cy="bankAccountDeleteDialogHeading">{{
-          t$('entity.delete.title')
-        }}</span>
+        <span data-cy="bankAccountDeleteDialogHeading">{{ t$('entity.delete.title') }}</span>
       </template>
-      <div class="modal-body">
-        <p id="jhi-delete-bankAccount-heading">
-          {{ t$('jhipsterSampleApplicationVueApp.testRootBankAccount.delete.question', { id: removeId }) }}
-        </p>
-      </div>
+      <p id="jhi-delete-bankAccount-heading">
+        {{ t$('jhipsterSampleApplicationVueApp.testRootBankAccount.delete.question', { id: removeId }) }}
+      </p>
       <template #footer>
         <div>
-          <button type="button" class="btn btn-secondary" @click="closeDialog()">{{ t$('entity.action.cancel') }}</button>
+          <button type="button" class="btn btn-secondary" @click="closeDialog()">
+            <font-awesome-icon icon="ban"></font-awesome-icon>&nbsp;<span>{{ t$('entity.action.cancel') }}</span>
+          </button>
           <button
             type="button"
-            class="btn btn-primary"
+            class="btn btn-danger"
             id="jhi-confirm-delete-bankAccount"
             data-cy="entityConfirmDeleteButton"
             @click="removeBankAccountMySuffix"
           >
-            {{ t$('entity.action.delete') }}
+            <font-awesome-icon icon="trash"></font-awesome-icon>&nbsp;<span>{{ t$('entity.action.delete') }}</span>
           </button>
         </div>
       </template>
@@ -161,4 +155,53 @@
   </div>
 </template>
 
-<script lang="ts" src="./bank-account-my-suffix.component.ts"></script>
+<script setup lang="ts">
+import { inject } from 'vue';
+import { useI18n } from 'vue-i18n';
+
+import { type AxiosError } from 'axios';
+
+import { alertServiceKey, useAlertService } from '@/shared/alert/alert.service';
+import { useDateFormat, useEntityList, useEntityRemove } from '@/composables';
+import useDataUtils from '@/composables/data-utils';
+import { type IBankAccountMySuffix } from './bank-account-my-suffix.model';
+
+import BankAccountMySuffixService, { bankAccountServiceKey } from './bank-account-my-suffix.service';
+
+defineOptions({ name: 'BankAccountMySuffix' });
+
+const { t: t$ } = useI18n();
+const dateFormat = useDateFormat();
+const dataUtils = useDataUtils();
+const bankAccountService = inject(bankAccountServiceKey, () => new BankAccountMySuffixService());
+const alertService = inject(alertServiceKey, () => useAlertService(), true);
+
+const {
+  items: bankAccounts,
+  isFetching,
+  reload,
+} = useEntityList({
+  retrieve: query => bankAccountService().retrieve(query),
+  onError: error => alertService.showHttpError((error as AxiosError).response),
+});
+
+const {
+  removeId,
+  removeEntity,
+  prepareRemove,
+  closeDialog,
+  confirmRemove: removeBankAccountMySuffix,
+} = useEntityRemove({
+  alertService,
+  getId: (instance: IBankAccountMySuffix) => instance.id!,
+  remove: id => bankAccountService().delete(id),
+  removedMessage: id => t$('jhipsterSampleApplicationVueApp.testRootBankAccount.deleted', { param: id }).toString(),
+  onRemoved: () => reload(),
+});
+
+defineExpose({
+  bankAccounts,
+  prepareRemove,
+  removeBankAccountMySuffix,
+});
+</script>

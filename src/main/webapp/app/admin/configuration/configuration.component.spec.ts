@@ -1,11 +1,32 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { shallowMount } from '@vue/test-utils';
+import { flushPromises, shallowMount } from '@vue/test-utils';
 import axios from 'axios';
+
+import JhiSortHeader from '@/components/jhi-sort-header.vue';
+import { configurationEndpoints, toConfiguration } from '@/shared/jhipster/configuration';
+import { type ConfigurationSection } from '@/shared/jhipster/configuration.model';
 
 import Configuration from './configuration.vue';
 
 type ConfigurationComponentType = InstanceType<typeof Configuration>;
+
+vi.mock('@/shared/jhipster/configuration', () => ({ configurationEndpoints: ['properties', 'environment'], toConfiguration: vi.fn() }));
+
+// Each endpoint answers with its own name.
+const respond = (url?: string) => Promise.resolve({ data: url });
+
+const sections: ConfigurationSection[] = [
+  {
+    label: { text: 'Properties' },
+    columns: [{ text: 'Prefix' }, { text: 'Properties' }],
+    rows: [
+      { key: 'server', properties: [{ key: 'port', value: '8080' }] },
+      { key: 'spring.application', properties: [{ key: 'name', value: 'app' }] },
+    ],
+  },
+  { label: { text: 'Environment' }, columns: [{ text: 'Property' }, { text: 'Value' }], rows: [{ key: 'user.timezone', value: 'UTC' }] },
+];
 
 const axiosStub = {
   get: vi.spyOn(axios, 'get'),
@@ -15,14 +36,13 @@ describe('Configuration Component', () => {
   let configuration: ConfigurationComponentType;
 
   beforeEach(() => {
-    axiosStub.get.mockReset();
-    axiosStub.get.mockResolvedValue({
-      data: { contexts: [{ beans: [{ prefix: 'A' }, { prefix: 'B' }] }], propertySources: [{ properties: { key1: { value: 'value' } } }] },
-    });
+    vi.mocked(toConfiguration).mockReturnValue(sections);
+    axiosStub.get.mockImplementation(respond);
     const wrapper = shallowMount(Configuration, {
       global: {
         stubs: {
-          'jhi-sort-indicator': true,
+          'jhi-sort-header': JhiSortHeader,
+          'font-awesome-icon': true,
         },
       },
     });
@@ -31,9 +51,8 @@ describe('Configuration Component', () => {
 
   describe('OnRouteEnter', () => {
     it('should set all default values correctly', () => {
-      expect(configuration.configKeys).toEqual([]);
       expect(configuration.filtered).toBe('');
-      expect(configuration.orderProp).toBe('prefix');
+      expect(configuration.orderProp).toBe('key');
       expect(configuration.reverse).toBe(false);
     });
     it('Should call load all on init', async () => {
@@ -42,22 +61,9 @@ describe('Configuration Component', () => {
       await configuration.$nextTick();
 
       // THEN
-      expect(axiosStub.get).toHaveBeenCalledWith('management/env');
-      expect(axiosStub.get).toHaveBeenCalledWith('management/configprops');
-    });
-  });
-
-  describe('keys method', () => {
-    it('should return the keys of an Object', () => {
-      // GIVEN
-      const data = {
-        key1: 'test',
-        key2: 'test2',
-      };
-
-      // THEN
-      expect(configuration.keys(data)).toEqual(['key1', 'key2']);
-      expect(configuration.keys(undefined)).toEqual([]);
+      for (const endpoint of configurationEndpoints) {
+        expect(axiosStub.get).toHaveBeenCalledWith(endpoint);
+      }
     });
   });
 
@@ -67,11 +73,34 @@ describe('Configuration Component', () => {
       const rev = configuration.reverse;
 
       // WHEN
-      configuration.changeOrder('prefix');
+      configuration.changeOrder('key');
 
       // THEN
-      expect(configuration.orderProp).toBe('prefix');
+      expect(configuration.orderProp).toBe('key');
       expect(configuration.reverse).toBe(!rev);
     });
+  });
+});
+
+describe('Configuration view', () => {
+  it('should list the configuration, sort it and filter it', async () => {
+    // GIVEN
+    vi.mocked(toConfiguration).mockReturnValue(sections);
+    vi.spyOn(axios, 'get').mockImplementation(respond);
+    const [{ key }] = sections[0].rows;
+    const wrapper = shallowMount(Configuration, { global: { stubs: { 'jhi-sort-header': JhiSortHeader, 'font-awesome-icon': true } } });
+    await flushPromises();
+
+    // WHEN
+    for (const element of wrapper.findAll('th button')) {
+      await element.trigger('click');
+    }
+    await wrapper.find('input').setValue(key);
+
+    // THEN
+    expect(toConfiguration).toHaveBeenCalledWith(configurationEndpoints);
+    expect(wrapper.vm.allSections).toEqual(sections);
+    expect(wrapper.vm.sections[0].rows).toEqual([expect.objectContaining({ key })]);
+    expect(wrapper.text()).toContain(key);
   });
 });

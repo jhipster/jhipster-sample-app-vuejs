@@ -1,86 +1,44 @@
-import axios from 'axios';
+import { type InjectionKey } from 'vue';
 
-import { type ILabel } from '@/shared/model/test-root/label.model';
-import buildPaginationQueryOpts from '@/shared/sort/sorts';
+import axios, { type AxiosResponse } from 'axios';
+
+import { type RequestOptions } from '@/composables';
+import { entityUrl } from '@/shared/jhipster/entity-url';
+import buildPaginationQueryOpts, { type PaginationQuery } from '@/utils/sorts';
+
+import { type ILabel } from './label.model';
 
 const baseApiUrl = 'api/labels';
 
 export default class LabelService {
-  find(id: number): Promise<ILabel> {
-    return new Promise<ILabel>((resolve, reject) => {
-      axios
-        .get(`${baseApiUrl}/${id}`)
-        .then(res => {
-          resolve(res.data);
-        })
-        .catch(err => {
-          reject(err);
-        });
-    });
+  async find(id: string | number, { signal }: RequestOptions = {}): Promise<ILabel> {
+    const res = await axios.get(entityUrl(baseApiUrl, id), { signal });
+    return res.data;
   }
 
-  retrieve(paginationQuery?: any): Promise<any> {
-    return new Promise<any>((resolve, reject) => {
-      axios
-        .get(`${baseApiUrl}?${buildPaginationQueryOpts(paginationQuery)}`)
-        .then(res => {
-          resolve(res);
-        })
-        .catch(err => {
-          reject(err);
-        });
-    });
+  retrieve({ signal, ...paginationQuery }: PaginationQuery & RequestOptions = {}): Promise<AxiosResponse<ILabel[]>> {
+    const query = buildPaginationQueryOpts(paginationQuery);
+    return axios.get(query ? `${baseApiUrl}?${query}` : baseApiUrl, { signal });
   }
 
-  delete(id: number): Promise<any> {
-    return new Promise<any>((resolve, reject) => {
-      axios
-        .delete(`${baseApiUrl}/${id}`)
-        .then(res => {
-          resolve(res);
-        })
-        .catch(err => {
-          reject(err);
-        });
-    });
+  delete(id: number): Promise<AxiosResponse<void>> {
+    return axios.delete(entityUrl(baseApiUrl, id));
   }
 
-  create(entity: ILabel): Promise<ILabel> {
-    return new Promise<ILabel>((resolve, reject) => {
-      axios
-        .post(baseApiUrl, entity)
-        .then(res => {
-          resolve(res.data);
-        })
-        .catch(err => {
-          reject(err);
-        });
-    });
+  async create(entity: ILabel): Promise<ILabel> {
+    const res = await axios.post(baseApiUrl, entity);
+    return res.data;
   }
 
-  update(entity: ILabel): Promise<ILabel> {
-    return new Promise<ILabel>((resolve, reject) => {
-      axios
-        .put(`${baseApiUrl}/${entity.id}`, entity)
-        .then(res => {
-          resolve(res.data);
-        })
-        .catch(err => {
-          reject(err);
-        });
-    });
+  async update(entity: ILabel): Promise<ILabel> {
+    const res = await axios.put(entityUrl(baseApiUrl, entity.id!), entity);
+    return res.data;
   }
 
-  partialUpdate(entity: ILabel): Promise<ILabel> {
-    return new Promise<ILabel>((resolve, reject) => {
-      axios
-        .patch(`${baseApiUrl}/${entity.id}`, entity)
-        .then(res => {
-          resolve(res.data);
-        })
-        .catch(err => {
-          reject(err);
-        });
-    });
+  async partialUpdate(entity: ILabel): Promise<ILabel> {
+    const res = await axios.patch(entityUrl(baseApiUrl, entity.id!), entity);
+    return res.data;
   }
 }
+
+export const labelServiceKey: InjectionKey<() => LabelService> = Symbol.for('jhipster:labelService');

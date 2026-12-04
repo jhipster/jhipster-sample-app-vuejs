@@ -7,11 +7,6 @@ import viteConfig from './vite.config.ts';
 export default mergeConfig(
   viteConfig,
   defineConfig({
-    resolve: {
-      alias: {
-        vue: 'vue',
-      },
-    },
     test: {
       globals: true,
       environment: 'happy-dom', // happy-dom provides a better performance but doesn't have a default url.
@@ -23,10 +18,17 @@ export default mergeConfig(
       },
       coverage: {
         provider: 'v8',
-        statements: 85,
-        branches: 75,
-        lines: 85,
-        reportsDirectory: fileURLToPath(new URL('./target/vite-coverage', import.meta.url)),
+        // lcov writes the lcov.info that Sonar reads, with its HTML report.
+        reporter: ['text', 'lcov'],
+        // The helpers of the tests.
+        exclude: ['**/app/testing/**'],
+        thresholds: {
+          statements: 95,
+          branches: 95,
+          functions: 95,
+          lines: 95,
+        },
+        reportsDirectory: fileURLToPath(new URL('./target/test-results/lcov-report', import.meta.url)),
       },
     },
   }),

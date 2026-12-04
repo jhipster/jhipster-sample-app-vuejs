@@ -1,6 +1,6 @@
 {
-  "extends": "@tsconfig/node18/tsconfig.json",
-  "include": ["vite.config.*", "vitest.config.*"],
+  "extends": "@tsconfig/node24/tsconfig.json",
+  "include": ["vite.config.*", "vitest.config.*", "build-plugins/*"],
   "compilerOptions": {
     "composite": true,
     "lib": ["ES2025"],

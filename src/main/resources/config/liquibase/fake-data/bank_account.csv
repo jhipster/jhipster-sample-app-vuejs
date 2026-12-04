@@ -1,31 +1,31 @@
 id;name;bank_number;agency_number;last_operation_duration;mean_operation_duration;balance;opening_day;last_operation_date;active;account_type;attachment;attachment_content_type;description
-1;round gosh breed;27100;21277;5762.61;27805.25;20148.09;2015-08-04;2015-08-05T05:25:40;true;CHECKING;../fake-data/blob/hipster.png;image/png;../fake-data/blob/hipster.txt
-2;down in;20470;24216;15576.76;4337.97;16073.38;2015-08-04;2015-08-05T01:16:17;false;CHECKING;../fake-data/blob/hipster.png;image/png;../fake-data/blob/hipster.txt
-3;wombat symbolise;23563;21117;21569.82;29665.95;6258.77;2015-08-04;2015-08-04T20:09:52;true;CHECKING;../fake-data/blob/hipster.png;image/png;../fake-data/blob/hipster.txt
+1;round gosh breed;27100;21277;5762.61;27805.25;20148.09;2015-08-04;2015-08-05T05:25:00;true;CHECKING;../fake-data/blob/hipster.png;image/png;../fake-data/blob/hipster.txt
+2;down in;20470;24216;15576.76;4337.97;16073.38;2015-08-04;2015-08-05T01:16:00;false;SAVINGS;../fake-data/blob/hipster.png;image/png;../fake-data/blob/hipster.txt
+3;wombat symbolise;23563;21117;21569.82;29665.95;6258.77;2015-08-04;2015-08-04T20:09:00;true;LOAN;../fake-data/blob/hipster.png;image/png;../fake-data/blob/hipster.txt
 4;vastly mockingly valuable;4512;29568;28911.1;6073.17;11650.79;2015-08-05;2015-08-04T13:35:00;false;LOAN;../fake-data/blob/hipster.png;image/png;../fake-data/blob/hipster.txt
-5;bestride whoever disapprove;31274;2619;16609.72;22465.27;21768.65;2015-08-04;2015-08-04T12:50:10;false;CHECKING;../fake-data/blob/hipster.png;image/png;../fake-data/blob/hipster.txt
-6;vainly pro;24202;28754;9649.82;7105.68;313.58;2015-08-04;2015-08-05T10:53:34;true;CHECKING;../fake-data/blob/hipster.png;image/png;../fake-data/blob/hipster.txt
-7;however from;23298;2519;32528.6;31127.16;29978.36;2015-08-05;2015-08-05T11:58:32;true;LOAN;../fake-data/blob/hipster.png;image/png;../fake-data/blob/hipster.txt
-8;crystallize paltry;19113;3493;22441.86;20940.08;13349.45;2015-08-04;2015-08-04T18:53:22;true;CHECKING;../fake-data/blob/hipster.png;image/png;../fake-data/blob/hipster.txt
-9;conversation;1282;29638;27394.77;18373.68;32563.45;2015-08-04;2015-08-04T15:05:17;false;CHECKING;../fake-data/blob/hipster.png;image/png;../fake-data/blob/hipster.txt
-10;gym twine;18670;28950;5550.45;22483.18;29486.32;2015-08-05;2015-08-04T22:01:13;true;LOAN;../fake-data/blob/hipster.png;image/png;../fake-data/blob/hipster.txt
-11;now absent wordy;23113;19184;25421.94;4651.25;9488.65;2015-08-04;2015-08-04T16:35:39;false;CHECKING;../fake-data/blob/hipster.png;image/png;../fake-data/blob/hipster.txt
-12;regarding boo aw;29776;32214;2203.84;25463.21;23161.88;2015-08-05;2015-08-05T02:57:49;true;LOAN;../fake-data/blob/hipster.png;image/png;../fake-data/blob/hipster.txt
-13;whenever furthermore across;19365;224;13869.35;21480.39;3362.62;2015-08-05;2015-08-04T14:48:24;false;CHECKING;../fake-data/blob/hipster.png;image/png;../fake-data/blob/hipster.txt
-14;despite striking;1971;11266;20633.71;28514.26;27913.62;2015-08-04;2015-08-04T22:51:31;false;SAVINGS;../fake-data/blob/hipster.png;image/png;../fake-data/blob/hipster.txt
-15;continually;40;14024;27845.94;8457.4;15908.07;2015-08-04;2015-08-05T09:44:23;false;SAVINGS;../fake-data/blob/hipster.png;image/png;../fake-data/blob/hipster.txt
-16;blaring squid;11851;28714;27793.42;20154.3;30779.58;2015-08-04;2015-08-05T00:51:58;false;CHECKING;../fake-data/blob/hipster.png;image/png;../fake-data/blob/hipster.txt
-17;napkin cappelletti;25555;7569;28121.28;31493.75;4403.03;2015-08-05;2015-08-04T22:45:04;true;LOAN;../fake-data/blob/hipster.png;image/png;../fake-data/blob/hipster.txt
-18;as;3991;30412;22428.44;17837.99;19800.97;2015-08-05;2015-08-05T09:16:47;true;CHECKING;../fake-data/blob/hipster.png;image/png;../fake-data/blob/hipster.txt
-19;yippee scientific;9319;13430;27151.25;805.39;24889.4;2015-08-05;2015-08-05T05:10:21;true;LOAN;../fake-data/blob/hipster.png;image/png;../fake-data/blob/hipster.txt
-20;intrigue entry;23079;23016;1008.6;28722.32;21035.62;2015-08-05;2015-08-04T15:49:49;false;CHECKING;../fake-data/blob/hipster.png;image/png;../fake-data/blob/hipster.txt
-21;birth monocle and;12581;3328;32303.91;27518.45;12404.74;2015-08-05;2015-08-04T22:56:09;true;CHECKING;../fake-data/blob/hipster.png;image/png;../fake-data/blob/hipster.txt
-22;huzzah;7438;9946;2011.89;24770.35;19998.48;2015-08-05;2015-08-05T06:13:04;true;CHECKING;../fake-data/blob/hipster.png;image/png;../fake-data/blob/hipster.txt
-23;circa;25753;5479;32120.01;15968.21;15036.56;2015-08-04;2015-08-04T23:51:31;true;CHECKING;../fake-data/blob/hipster.png;image/png;../fake-data/blob/hipster.txt
-24;on meh sophisticated;30589;24090;21366.2;4898.38;28200.4;2015-08-04;2015-08-05T04:26:14;true;SAVINGS;../fake-data/blob/hipster.png;image/png;../fake-data/blob/hipster.txt
-25;hole stump square;29365;3159;26395.7;6679.46;27810.17;2015-08-05;2015-08-04T20:46:22;false;SAVINGS;../fake-data/blob/hipster.png;image/png;../fake-data/blob/hipster.txt
-26;married unlike duh;6810;23974;31960.78;28105.75;8792.45;2015-08-05;2015-08-04T22:47:31;false;LOAN;../fake-data/blob/hipster.png;image/png;../fake-data/blob/hipster.txt
-27;before;6571;23843;15100.29;21654.61;4963.78;2015-08-05;2015-08-04T22:38:53;true;CHECKING;../fake-data/blob/hipster.png;image/png;../fake-data/blob/hipster.txt
-28;lotion;12440;19140;11555.07;31493.16;31639.74;2015-08-04;2015-08-04T19:12:47;false;CHECKING;../fake-data/blob/hipster.png;image/png;../fake-data/blob/hipster.txt
-29;coaxingly wasabi draw;16237;1363;14251.89;23127.41;10847.79;2015-08-05;2015-08-04T13:55:54;true;LOAN;../fake-data/blob/hipster.png;image/png;../fake-data/blob/hipster.txt
-30;nor secret;24310;14391;4606.53;12093.37;25638.05;2015-08-04;2015-08-05T11:40:37;true;LOAN;../fake-data/blob/hipster.png;image/png;../fake-data/blob/hipster.txt
+5;bestride whoever disapprove;31274;2619;16609.72;22465.27;21768.65;2015-08-04;2015-08-04T12:50:00;false;CHECKING;../fake-data/blob/hipster.png;image/png;../fake-data/blob/hipster.txt
+6;vainly pro;24202;28754;9649.82;7105.68;313.58;2015-08-04;2015-08-05T10:53:00;true;SAVINGS;../fake-data/blob/hipster.png;image/png;../fake-data/blob/hipster.txt
+7;however from;23298;2519;32528.6;31127.16;29978.36;2015-08-05;2015-08-05T11:58:00;true;LOAN;../fake-data/blob/hipster.png;image/png;../fake-data/blob/hipster.txt
+8;crystallize paltry;19113;3493;22441.86;20940.08;13349.45;2015-08-04;2015-08-04T18:53:00;false;CHECKING;../fake-data/blob/hipster.png;image/png;../fake-data/blob/hipster.txt
+9;conversation;1282;29638;27394.77;18373.68;32563.45;2015-08-04;2015-08-04T15:05:00;false;SAVINGS;../fake-data/blob/hipster.png;image/png;../fake-data/blob/hipster.txt
+10;gym twine;18670;28950;5550.45;22483.18;29486.32;2015-08-05;2015-08-04T22:01:00;true;LOAN;../fake-data/blob/hipster.png;image/png;../fake-data/blob/hipster.txt
+11;now absent wordy;23113;19184;25421.94;4651.25;9488.65;2015-08-04;2015-08-04T16:35:00;false;CHECKING;../fake-data/blob/hipster.png;image/png;../fake-data/blob/hipster.txt
+12;regarding boo aw;29776;32214;2203.84;25463.21;23161.88;2015-08-05;2015-08-05T02:57:00;true;SAVINGS;../fake-data/blob/hipster.png;image/png;../fake-data/blob/hipster.txt
+13;whenever furthermore across;19365;224;13869.35;21480.39;3362.62;2015-08-05;2015-08-04T14:48:00;false;CHECKING;../fake-data/blob/hipster.png;image/png;../fake-data/blob/hipster.txt
+14;despite striking;1971;11266;20633.71;28514.26;27913.62;2015-08-04;2015-08-04T22:51:00;true;SAVINGS;../fake-data/blob/hipster.png;image/png;../fake-data/blob/hipster.txt
+15;continually;40;14024;27845.94;8457.4;15908.07;2015-08-04;2015-08-05T09:44:00;false;LOAN;../fake-data/blob/hipster.png;image/png;../fake-data/blob/hipster.txt
+16;blaring squid;11851;28714;27793.42;20154.3;30779.58;2015-08-04;2015-08-05T00:51:00;true;CHECKING;../fake-data/blob/hipster.png;image/png;../fake-data/blob/hipster.txt
+17;napkin cappelletti;25555;7569;28121.28;31493.75;4403.03;2015-08-05;2015-08-04T22:45:00;true;LOAN;../fake-data/blob/hipster.png;image/png;../fake-data/blob/hipster.txt
+18;as;3991;30412;22428.44;17837.99;19800.97;2015-08-05;2015-08-05T09:16:00;false;SAVINGS;../fake-data/blob/hipster.png;image/png;../fake-data/blob/hipster.txt
+19;yippee scientific;9319;13430;27151.25;805.39;24889.4;2015-08-05;2015-08-05T05:10:00;true;LOAN;../fake-data/blob/hipster.png;image/png;../fake-data/blob/hipster.txt
+20;intrigue entry;23079;23016;1008.6;28722.32;21035.62;2015-08-05;2015-08-04T15:49:00;false;CHECKING;../fake-data/blob/hipster.png;image/png;../fake-data/blob/hipster.txt
+21;birth monocle and;12581;3328;32303.91;27518.45;12404.74;2015-08-05;2015-08-04T22:56:00;true;SAVINGS;../fake-data/blob/hipster.png;image/png;../fake-data/blob/hipster.txt
+22;huzzah;7438;9946;2011.89;24770.35;19998.48;2015-08-05;2015-08-05T06:13:00;false;CHECKING;../fake-data/blob/hipster.png;image/png;../fake-data/blob/hipster.txt
+23;circa;25753;5479;32120.01;15968.21;15036.56;2015-08-04;2015-08-04T23:51:00;true;SAVINGS;../fake-data/blob/hipster.png;image/png;../fake-data/blob/hipster.txt
+24;on meh sophisticated;30589;24090;21366.2;4898.38;28200.4;2015-08-04;2015-08-05T04:26:00;false;LOAN;../fake-data/blob/hipster.png;image/png;../fake-data/blob/hipster.txt
+25;hole stump square;29365;3159;26395.7;6679.46;27810.17;2015-08-05;2015-08-04T20:46:00;false;SAVINGS;../fake-data/blob/hipster.png;image/png;../fake-data/blob/hipster.txt
+26;married unlike duh;6810;23974;31960.78;28105.75;8792.45;2015-08-05;2015-08-04T22:47:00;true;LOAN;../fake-data/blob/hipster.png;image/png;../fake-data/blob/hipster.txt
+27;before;6571;23843;15100.29;21654.61;4963.78;2015-08-05;2015-08-04T22:38:00;true;CHECKING;../fake-data/blob/hipster.png;image/png;../fake-data/blob/hipster.txt
+28;lotion;12440;19140;11555.07;31493.16;31639.74;2015-08-04;2015-08-04T19:12:00;false;CHECKING;../fake-data/blob/hipster.png;image/png;../fake-data/blob/hipster.txt
+29;coaxingly wasabi draw;16237;1363;14251.89;23127.41;10847.79;2015-08-05;2015-08-04T13:55:00;true;LOAN;../fake-data/blob/hipster.png;image/png;../fake-data/blob/hipster.txt
+30;nor secret;24310;14391;4606.53;12093.37;25638.05;2015-08-04;2015-08-05T11:40:00;false;SAVINGS;../fake-data/blob/hipster.png;image/png;../fake-data/blob/hipster.txt

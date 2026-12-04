@@ -5,6 +5,8 @@ import vue from '@vitejs/plugin-vue';
 import { defineConfig, normalizePath } from 'vite';
 import { viteStaticCopy } from 'vite-plugin-static-copy';
 
+import { i18nVitePlugin } from './build-plugins/i18n.ts';
+
 const { getAbsoluteFSPath } = await import('swagger-ui-dist');
 const swaggerUiPath = getAbsoluteFSPath();
 const webappDir = fileURLToPath(new URL('./src/main/webapp/', import.meta.url));
@@ -12,6 +14,7 @@ const webappDir = fileURLToPath(new URL('./src/main/webapp/', import.meta.url));
 const config = defineConfig({
   plugins: [
     vue(),
+    i18nVitePlugin(),
     viteStaticCopy({
       targets: [
         {
@@ -41,7 +44,7 @@ const config = defineConfig({
   build: {
     emptyOutDir: true,
     outDir: fileURLToPath(new URL('./target/classes/static/', import.meta.url)),
-    rollupOptions: {
+    rolldownOptions: {
       input: {
         app: fileURLToPath(new URL('./src/main/webapp/index.html', import.meta.url)),
       },
@@ -49,13 +52,11 @@ const config = defineConfig({
   },
   resolve: {
     tsconfigPaths: true,
-    alias: {
-      vue: 'vue/dist/vue.esm-bundler.js',
-    },
   },
   define: {
-    SERVER_API_URL: '"/"',
-    APP_VERSION: `"${process.env.APP_VERSION ? process.env.APP_VERSION : 'DEV'}"`,
+    SERVER_API_URL: '""',
+    // APP_VERSION is passed as an environment variable from the Gradle / Maven build tasks.
+    VERSION: JSON.stringify(process.env.APP_VERSION || 'DEV'),
   },
   server: {
     host: true,
@@ -64,7 +65,7 @@ const config = defineConfig({
       ['/api', '/management', '/v3/api-docs', '/h2-console'].map(res => [
         res,
         {
-          target: 'http://localhost:8080',
+          target: 'http://127.0.0.1:8080',
         },
       ]),
     ),

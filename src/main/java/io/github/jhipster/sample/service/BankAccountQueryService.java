@@ -27,9 +27,9 @@ public class BankAccountQueryService extends QueryService<BankAccount> {
 
     private static final Logger LOG = LoggerFactory.getLogger(BankAccountQueryService.class);
 
-    private final BankAccountRepository bankAccountRepository;
+    protected final BankAccountRepository bankAccountRepository;
 
-    private final BankAccountMapper bankAccountMapper;
+    protected final BankAccountMapper bankAccountMapper;
 
     public BankAccountQueryService(BankAccountRepository bankAccountRepository, BankAccountMapper bankAccountMapper) {
         this.bankAccountRepository = bankAccountRepository;

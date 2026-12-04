@@ -1,0 +1,102 @@
+import { describe, expect, it, vi } from 'vitest';
+import { ref } from 'vue';
+
+import AlertService from '@/shared/alert/alert.service';
+import { CONSTRAINT_VIOLATION_TYPE } from '@/shared/jhipster/error.constants';
+
+import { useEntitySave } from './entity-save';
+
+describe('useEntitySave', () => {
+  const setup = (isUpdate: boolean, saved: Promise<{ id: number }>) => {
+    const alertService = new AlertService({ i18n: { t: vi.fn() }, toast: { create: vi.fn() } });
+    vi.spyOn(alertService, 'showInfo').mockImplementation(() => {});
+    vi.spyOn(alertService, 'showSuccess').mockImplementation(() => {});
+    vi.spyOn(alertService, 'showHttpError').mockImplementation(() => {});
+    const create = vi.fn().mockReturnValue(saved);
+    const update = vi.fn().mockReturnValue(saved);
+    const onSaved = vi.fn();
+    const entitySave = useEntitySave({
+      alertService,
+      isUpdate: () => isUpdate,
+      create,
+      update,
+      getId: (entity: { id: number }) => entity.id,
+      createdMessage: id => `created ${id}`,
+      updatedMessage: id => `updated ${id}`,
+      onSaved,
+    });
+    return { alertService, create, update, onSaved, ...entitySave };
+  };
+
+  it('should create a new entity', async () => {
+    const { alertService, create, update, onSaved, save, isSaving } = setup(false, Promise.resolve({ id: 1 }));
+
+    const saving = save();
+    expect(isSaving.value).toBe(true);
+    await saving;
+
+    expect({ create: create.mock.calls.length, update: update.mock.calls.length }).toEqual({ create: 1, update: 0 });
+    expect(alertService.showSuccess).toHaveBeenCalledWith('created 1');
+    expect(onSaved).toHaveBeenCalled();
+    expect(isSaving.value).toBe(false);
+  });
+
+  it('should update an existing entity', async () => {
+    const { alertService, create, update, onSaved, save } = setup(true, Promise.resolve({ id: 2 }));
+
+    await save();
+
+    expect({ create: create.mock.calls.length, update: update.mock.calls.length }).toEqual({ create: 0, update: 1 });
+    expect(alertService.showInfo).toHaveBeenCalledWith('updated 2');
+    expect(onSaved).toHaveBeenCalled();
+  });
+
+  it('should show the error of a failed save', async () => {
+    const { alertService, onSaved, save, isSaving } = setup(true, Promise.reject({ response: { status: 500 } }));
+
+    await save();
+
+    expect(alertService.showHttpError).toHaveBeenCalledWith({ status: 500 }, []);
+    expect(onSaved).not.toHaveBeenCalled();
+    expect(isSaving.value).toBe(false);
+  });
+
+  it('should keep the messages of the fields the server refused, until the next save', async () => {
+    const alertService = new AlertService({ i18n: { t: vi.fn() }, toast: { create: vi.fn() } });
+    vi.spyOn(alertService, 'showHttpError').mockImplementation(() => {});
+    vi.spyOn(alertService, 'getFieldErrorMessage').mockImplementation(({ field, message }) => `${field}: ${message}`);
+    const serverErrors = ref<Record<string, string[]>>({ other: ['old'] });
+    const response = {
+      status: 400,
+      data: {
+        type: CONSTRAINT_VIOLATION_TYPE,
+        fieldErrors: [
+          { objectName: 'foo', field: 'name', message: 'must not be null', code: 'NotNull' },
+          { objectName: 'foo', field: 'name', message: 'must match', code: 'Pattern' },
+        ],
+      },
+    };
+    const create = vi.fn().mockRejectedValueOnce({ response }).mockResolvedValueOnce({ id: 1 });
+    const { save } = useEntitySave({
+      alertService,
+      isUpdate: () => false,
+      create,
+      update: vi.fn(),
+      getId: (entity: { id: number }) => entity.id,
+      createdMessage: id => `created ${id}`,
+      updatedMessage: id => `updated ${id}`,
+      onSaved: vi.fn(),
+      serverErrors,
+      serverErrorProperties: ['name'],
+    });
+
+    await save();
+    expect(serverErrors.value).toEqual({ name: ['name: must not be null', 'name: must match'] });
+    // The alert leaves out the fields the form shows.
+    expect(alertService.showHttpError).toHaveBeenCalledWith(response, ['name']);
+
+    vi.spyOn(alertService, 'showSuccess').mockImplementation(() => {});
+    await save();
+    expect(serverErrors.value).toEqual({});
+  });
+});

@@ -16,4 +16,10 @@
   </div>
 </template>
 
-<script lang="ts" src="./entities-menu.component.ts"></script>
+<script setup lang="ts">
+import { useI18n } from 'vue-i18n';
+
+defineOptions({ name: 'EntitiesMenu' });
+
+const { t: t$ } = useI18n();
+</script>

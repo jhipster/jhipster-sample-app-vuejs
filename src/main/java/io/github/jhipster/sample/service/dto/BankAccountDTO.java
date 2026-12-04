@@ -206,6 +206,7 @@ public class BankAccountDTO implements Serializable {
             ", active='" + getActive() + "'" +
             ", accountType='" + getAccountType() + "'" +
             ", attachment='" + getAttachment() + "'" +
+            ", attachmentContentType='" + getAttachmentContentType() + "'" +
             ", description='" + getDescription() + "'" +
             ", user=" + getUser() +
             "}";

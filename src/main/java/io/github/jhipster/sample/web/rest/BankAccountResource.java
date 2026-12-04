@@ -6,8 +6,10 @@ import io.github.jhipster.sample.service.BankAccountService;
 import io.github.jhipster.sample.service.criteria.BankAccountCriteria;
 import io.github.jhipster.sample.service.dto.BankAccountDTO;
 import io.github.jhipster.sample.web.rest.errors.BadRequestAlertException;
+import jakarta.persistence.EntityManager;
+import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotNull;
+import jakarta.validation.Validator;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.List;
@@ -16,10 +18,15 @@ import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 import tech.jhipster.web.util.HeaderUtil;
 import tech.jhipster.web.util.ResponseUtil;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 /**
  * REST controller for managing {@link io.github.jhipster.sample.domain.BankAccount}.
@@ -41,14 +48,26 @@ public class BankAccountResource {
 
     private final BankAccountQueryService bankAccountQueryService;
 
+    private final ObjectMapper om;
+
+    private final Validator validator;
+
+    private final EntityManager em;
+
     public BankAccountResource(
         BankAccountService bankAccountService,
         BankAccountRepository bankAccountRepository,
-        BankAccountQueryService bankAccountQueryService
+        BankAccountQueryService bankAccountQueryService,
+        ObjectMapper om,
+        Validator validator,
+        EntityManager em
     ) {
         this.bankAccountService = bankAccountService;
         this.bankAccountRepository = bankAccountRepository;
         this.bankAccountQueryService = bankAccountQueryService;
+        this.om = om;
+        this.validator = validator;
+        this.em = em;
     }
 
     /**
@@ -62,7 +81,7 @@ public class BankAccountResource {
     public ResponseEntity<BankAccountDTO> createBankAccount(@Valid @RequestBody BankAccountDTO bankAccountDTO) throws URISyntaxException {
         LOG.debug("REST request to save BankAccount : {}", bankAccountDTO);
         if (bankAccountDTO.getId() != null) {
-            throw new BadRequestAlertException("A new bankAccount cannot already have an ID", ENTITY_NAME, "idexists");
+            throw BadRequestAlertException.idexists(ENTITY_NAME);
         }
         bankAccountDTO = bankAccountService.save(bankAccountDTO);
         return ResponseEntity.created(new URI("/api/bank-accounts/" + bankAccountDTO.getId()))
@@ -87,14 +106,14 @@ public class BankAccountResource {
     ) throws URISyntaxException {
         LOG.debug("REST request to update BankAccount : {}, {}", id, bankAccountDTO);
         if (bankAccountDTO.getId() == null) {
-            throw new BadRequestAlertException("Invalid id", ENTITY_NAME, "idnull");
+            throw BadRequestAlertException.idnull(ENTITY_NAME);
         }
         if (!Objects.equals(id, bankAccountDTO.getId())) {
-            throw new BadRequestAlertException("Invalid ID", ENTITY_NAME, "idinvalid");
+            throw BadRequestAlertException.idinvalid(ENTITY_NAME);
         }
 
         if (!bankAccountRepository.existsById(id)) {
-            throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
+            throw BadRequestAlertException.idnotfound(ENTITY_NAME);
         }
 
         bankAccountDTO = bankAccountService.update(bankAccountDTO);
@@ -117,26 +136,46 @@ public class BankAccountResource {
     @PatchMapping(value = "/{id}", consumes = { "application/json", "application/merge-patch+json" })
     public ResponseEntity<BankAccountDTO> partialUpdateBankAccount(
         @PathVariable(value = "id", required = false) final Long id,
-        @NotNull @RequestBody BankAccountDTO bankAccountDTO
+        @io.swagger.v3.oas.annotations.parameters.RequestBody(
+            content = @io.swagger.v3.oas.annotations.media.Content(
+                schema = @io.swagger.v3.oas.annotations.media.Schema(implementation = BankAccountDTO.class)
+            )
+        ) @RequestBody ObjectNode bankAccountDTO
     ) throws URISyntaxException {
         LOG.debug("REST request to partially update BankAccount : {}, {}", id, bankAccountDTO);
-        if (bankAccountDTO.getId() == null) {
-            throw new BadRequestAlertException("Invalid id", ENTITY_NAME, "idnull");
+        var idNode = bankAccountDTO.remove("id");
+        if (idNode == null || idNode.isNull()) {
+            throw BadRequestAlertException.idnull(ENTITY_NAME);
         }
-        if (!Objects.equals(id, bankAccountDTO.getId())) {
-            throw new BadRequestAlertException("Invalid ID", ENTITY_NAME, "idinvalid");
+        if (!idNode.isIntegralNumber() || !idNode.canConvertToLong()) {
+            throw BadRequestAlertException.idinvalid(ENTITY_NAME);
+        }
+        if (!Objects.equals(id, idNode.longValue())) {
+            throw BadRequestAlertException.idinvalid(ENTITY_NAME);
         }
 
-        if (!bankAccountRepository.existsById(id)) {
-            throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
-        }
-
-        Optional<BankAccountDTO> result = bankAccountService.partialUpdate(bankAccountDTO);
-
-        return ResponseUtil.wrapOrNotFound(
-            result,
-            HeaderUtil.createEntityUpdateAlert(applicationName, true, ENTITY_NAME, bankAccountDTO.getId().toString())
-        );
+        return bankAccountService
+            .findOne(id)
+            .map(existingBankAccount -> {
+                try {
+                    em.clear();
+                    existingBankAccount = this.om.readerForUpdating(existingBankAccount).readValue(bankAccountDTO);
+                    var violations = validator.validate(existingBankAccount);
+                    if (!violations.isEmpty()) {
+                        throw new ConstraintViolationException(violations);
+                    }
+                    return existingBankAccount;
+                } catch (JacksonException e) {
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid bankAccount", e);
+                }
+            })
+            .map(bankAccountService::update)
+            .map(res ->
+                ResponseEntity.ok()
+                    .headers(HeaderUtil.createEntityUpdateAlert(applicationName, true, ENTITY_NAME, res.getId().toString()))
+                    .body(res)
+            )
+            .orElseThrow(() -> BadRequestAlertException.idnotfound(ENTITY_NAME));
     }
 
     /**

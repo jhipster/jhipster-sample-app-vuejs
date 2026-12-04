@@ -1,12 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { computed } from 'vue';
 
-import { createTestingPinia } from '@pinia/testing';
-import { shallowMount } from '@vue/test-utils';
+import { RouterLinkStub, flushPromises, shallowMount } from '@vue/test-utils';
 import axios from 'axios';
 
-import { useLoginModal } from '@/account/login-modal';
+import { currentLanguageKey } from '@/config/injection-keys';
 import { EMAIL_ALREADY_USED_TYPE, LOGIN_ALREADY_USED_TYPE } from '@/shared/jhipster/error.constants';
+import { formValues, setAllValues } from '@/testing/stubs';
 
 import Register from './register.vue';
 
@@ -32,10 +32,10 @@ describe('Register Component', () => {
 
     const wrapper = shallowMount(Register, {
       global: {
-        plugins: [createTestingPinia()],
         provide: {
-          currentLanguage: computed(() => 'en'),
+          [currentLanguageKey as symbol]: computed(() => 'en'),
         },
+        stubs: { 'router-link': RouterLinkStub },
       },
     });
     register = wrapper.vm;
@@ -52,16 +52,31 @@ describe('Register Component', () => {
     expect(register.registerAccount.email).toBeUndefined();
   });
 
-  it('should open login modal when asked to', () => {
-    const login = useLoginModal();
-    register.showLogin();
-    expect(login.showLogin).toHaveBeenCalledOnce();
+  it.each(['jhi', 'jhi@pster.net', 'jhi+tag@pster.net', 'jhi.pster@mail.pster.net'])('should accept the login %s', async login => {
+    register.registerAccount.login = login;
+    await register.$nextTick();
+
+    expect(register.v$.registerAccount.login.$invalid).toBe(false);
+  });
+
+  it('should reject a login with invalid characters', async () => {
+    register.registerAccount.login = 'jhi pster';
+    await register.$nextTick();
+
+    expect(register.v$.registerAccount.login.$invalid).toBe(true);
+  });
+
+  it('should link to the login page', () => {
+    const wrapper = shallowMount(Register, { global: { stubs: { 'router-link': RouterLinkStub } } });
+
+    expect(wrapper.findComponent(RouterLinkStub).props('to')).toBe('/login');
   });
 
   it('should register when password match', async () => {
     axiosStub.post.mockResolvedValue(undefined);
     register.registerAccount = filledRegisterAccount;
     register.confirmPassword = filledRegisterAccount.password;
+    await register.$nextTick();
     register.register();
     await register.$nextTick();
 
@@ -82,6 +97,7 @@ describe('Register Component', () => {
     axiosStub.post.mockRejectedValue(error);
     register.registerAccount = filledRegisterAccount;
     register.confirmPassword = filledRegisterAccount.password;
+    await register.$nextTick();
     register.register();
     await register.$nextTick();
 
@@ -103,6 +119,7 @@ describe('Register Component', () => {
     axiosStub.post.mockRejectedValue(error);
     register.registerAccount = filledRegisterAccount;
     register.confirmPassword = filledRegisterAccount.password;
+    await register.$nextTick();
     register.register();
     await register.$nextTick();
 
@@ -124,6 +141,7 @@ describe('Register Component', () => {
     axiosStub.post.mockRejectedValue(error);
     register.registerAccount = filledRegisterAccount;
     register.confirmPassword = filledRegisterAccount.password;
+    await register.$nextTick();
     register.register();
     await register.$nextTick();
 
@@ -138,5 +156,27 @@ describe('Register Component', () => {
     expect(register.errorEmailExists).toBeNull();
     expect(register.errorUserExists).toBeNull();
     expect(register.error).toBe('ERROR');
+  });
+
+  it('should show the errors of the form and register with the browser language', async () => {
+    // GIVEN
+    axiosStub.post.mockResolvedValue(undefined);
+    const language = vi.spyOn(navigator, 'language', 'get').mockReturnValue(undefined as unknown as string);
+    const wrapper = shallowMount(Register, { global: { stubs: { 'router-link': RouterLinkStub } } });
+
+    // WHEN
+    await setAllValues(wrapper, 'input', formValues);
+    await wrapper.find('form').trigger('submit');
+    await flushPromises();
+
+    // THEN
+    expect(axiosStub.post).toHaveBeenCalledWith('api/register', {
+      email: 'jhi@pster.net',
+      langKey: 'en',
+      login: 'jhi@pster.net',
+      password: 'jhi@pster.net',
+    });
+    expect(wrapper.vm.success).toBe(true);
+    language.mockRestore();
   });
 });

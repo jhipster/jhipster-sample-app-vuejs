@@ -1,10 +1,11 @@
 import { createRouter as createVueRouter, createWebHistory } from 'vue-router';
 
-const Home = () => import('@/core/home/home.vue');
-const Error = () => import('@/core/error/error.vue');
+const Home = () => import('@/home/home.vue');
+const Error = () => import('@/layouts/error/error.vue');
+const Login = () => import('@/account/login-form/login-form.vue');
+import entities from '@/entities/entities.routes';
 import account from '@/router/account';
 import admin from '@/router/admin';
-import entities from '@/router/entities';
 import pages from '@/router/pages';
 
 export const createRouter = () =>
@@ -28,12 +29,30 @@ export const createRouter = () =>
         component: Error,
         meta: { error404: true },
       },
+      {
+        path: '/login',
+        name: 'Login',
+        component: Login,
+      },
       ...account,
       ...admin,
       entities,
       ...pages,
     ],
   });
+
+declare module 'vue-router' {
+  interface RouteMeta {
+    /** The authorities allowed to access the route. */
+    authorities?: string[];
+    /** The message of the error page. */
+    errorMessage?: string;
+    /** The error page shows the forbidden error. */
+    error403?: boolean;
+    /** The error page shows the not found error. */
+    error404?: boolean;
+  }
+}
 
 const router = createRouter();
 

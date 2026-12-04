@@ -9,20 +9,22 @@
         <div class="alert alert-success" role="alert" v-if="success" v-html="t$('password.messages.success')"></div>
         <div class="alert alert-danger" role="alert" v-if="error" v-html="t$('password.messages.error')"></div>
 
-        <div class="alert alert-danger" role="alert" v-if="doNotMatch">{{ t$('global.messages.error.dontmatch') }}</div>
-
         <form name="form" id="password-form" @submit.prevent="changePassword()">
           <div class="mb-3">
-            <label class="form-control-label" for="currentPassword">{{ t$("global.form['currentpassword.label']") }}</label>
+            <label class="form-label" for="currentPassword">{{ t$("global.form['currentpassword.label']") }}</label>
             <input
               type="password"
               class="form-control"
               id="currentPassword"
               name="currentPassword"
-              :class="{ 'is-valid': !v$.resetPassword.currentPassword.$invalid, 'is-invalid': v$.resetPassword.currentPassword.$invalid }"
+              :class="{
+                'is-valid': v$.resetPassword.currentPassword.$dirty && !v$.resetPassword.currentPassword.$invalid,
+                'is-invalid': v$.resetPassword.currentPassword.$dirty && v$.resetPassword.currentPassword.$invalid,
+                'is-touched': v$.resetPassword.currentPassword.$dirty,
+              }"
+              @blur="v$.resetPassword.currentPassword.$touch()"
               :placeholder="t$('global.form[\'currentpassword.placeholder\']')"
               v-model="v$.resetPassword.currentPassword.$model"
-              required
               data-cy="currentPassword"
             />
             <div v-if="v$.resetPassword.currentPassword.$anyDirty && v$.resetPassword.currentPassword.$invalid">
@@ -32,18 +34,20 @@
             </div>
           </div>
           <div class="mb-3">
-            <label class="form-control-label" for="newPassword">{{ t$("global.form['newpassword.label']") }}</label>
+            <label class="form-label" for="newPassword">{{ t$("global.form['newpassword.label']") }}</label>
             <input
               type="password"
               class="form-control"
               id="newPassword"
               name="newPassword"
               :placeholder="t$('global.form[\'newpassword.placeholder\']')"
-              :class="{ 'is-valid': !v$.resetPassword.newPassword.$invalid, 'is-invalid': v$.resetPassword.newPassword.$invalid }"
+              :class="{
+                'is-valid': v$.resetPassword.newPassword.$dirty && !v$.resetPassword.newPassword.$invalid,
+                'is-invalid': v$.resetPassword.newPassword.$dirty && v$.resetPassword.newPassword.$invalid,
+                'is-touched': v$.resetPassword.newPassword.$dirty,
+              }"
+              @blur="v$.resetPassword.newPassword.$touch()"
               v-model="v$.resetPassword.newPassword.$model"
-              minlength="4"
-              maxlength="50"
-              required
               data-cy="newPassword"
             />
             <div v-if="v$.resetPassword.newPassword.$anyDirty && v$.resetPassword.newPassword.$invalid">
@@ -59,18 +63,20 @@
             </div>
           </div>
           <div class="mb-3">
-            <label class="form-control-label" for="confirmPassword">{{ t$("global.form['confirmpassword.label']") }}</label>
+            <label class="form-label" for="confirmPassword">{{ t$("global.form['confirmpassword.label']") }}</label>
             <input
               type="password"
               class="form-control"
               id="confirmPassword"
               name="confirmPassword"
-              :class="{ 'is-valid': !v$.resetPassword.confirmPassword.$invalid, 'is-invalid': v$.resetPassword.confirmPassword.$invalid }"
+              :class="{
+                'is-valid': v$.resetPassword.confirmPassword.$dirty && !v$.resetPassword.confirmPassword.$invalid,
+                'is-invalid': v$.resetPassword.confirmPassword.$dirty && v$.resetPassword.confirmPassword.$invalid,
+                'is-touched': v$.resetPassword.confirmPassword.$dirty,
+              }"
+              @blur="v$.resetPassword.confirmPassword.$touch()"
               :placeholder="t$('global.form[\'confirmpassword.placeholder\']')"
               v-model="v$.resetPassword.confirmPassword.$model"
-              minlength="4"
-              maxlength="50"
-              required
               data-cy="confirmPassword"
             />
             <div v-if="v$.resetPassword.confirmPassword.$anyDirty && v$.resetPassword.confirmPassword.$invalid">
@@ -80,7 +86,7 @@
             </div>
           </div>
 
-          <button type="submit" :disabled="v$.resetPassword.$invalid" class="btn btn-primary" data-cy="submit">
+          <button type="submit" class="btn btn-primary" data-cy="submit">
             {{ t$('password.form.button') }}
           </button>
         </form>
@@ -89,4 +95,66 @@
   </div>
 </template>
 
-<script lang="ts" src="./change-password.component.ts"></script>
+<script setup lang="ts">
+import { computed, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
+
+import { useVuelidate } from '@vuelidate/core';
+import { required, sameAs } from '@vuelidate/validators';
+import axios from 'axios';
+
+import { passwordValidations } from '@/account/account-validations';
+import { useCurrentAccount } from '@/composables';
+
+const { username } = useCurrentAccount();
+const { t: t$ } = useI18n();
+
+const success = ref<string | null>(null);
+const error = ref<string | null>(null);
+const resetPassword = ref<{ currentPassword: string | null; newPassword: string | null; confirmPassword: string | null }>({
+  currentPassword: null,
+  newPassword: null,
+  confirmPassword: null,
+});
+
+const rules = computed(() => ({
+  resetPassword: {
+    currentPassword: {
+      required,
+    },
+    newPassword: passwordValidations,
+    confirmPassword: {
+      sameAsPassword: sameAs(resetPassword.value.newPassword),
+    },
+  },
+}));
+const v$ = useVuelidate(rules, { resetPassword });
+
+const changePassword = (): void => {
+  if (v$.value.$invalid) {
+    // The fields are marked and their errors shown, nothing is sent.
+    v$.value.$touch();
+    return;
+  }
+  axios
+    .post('api/account/change-password', {
+      currentPassword: resetPassword.value.currentPassword,
+      newPassword: resetPassword.value.newPassword,
+    })
+    .then(() => {
+      success.value = 'OK';
+      error.value = null;
+    })
+    .catch(() => {
+      success.value = null;
+      error.value = 'ERROR';
+    });
+};
+
+defineExpose({
+  resetPassword,
+  error,
+  success,
+  changePassword,
+});
+</script>

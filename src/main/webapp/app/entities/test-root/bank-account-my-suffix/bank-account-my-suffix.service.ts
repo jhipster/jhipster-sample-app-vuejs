@@ -1,85 +1,44 @@
-import axios from 'axios';
+import { type InjectionKey } from 'vue';
 
-import { type IBankAccountMySuffix } from '@/shared/model/test-root/bank-account-my-suffix.model';
+import axios, { type AxiosResponse } from 'axios';
+
+import { type RequestOptions } from '@/composables';
+import { entityUrl } from '@/shared/jhipster/entity-url';
+import buildPaginationQueryOpts, { type PaginationQuery } from '@/utils/sorts';
+
+import { type IBankAccountMySuffix } from './bank-account-my-suffix.model';
 
 const baseApiUrl = 'api/bank-accounts';
 
 export default class BankAccountMySuffixService {
-  find(id: number): Promise<IBankAccountMySuffix> {
-    return new Promise<IBankAccountMySuffix>((resolve, reject) => {
-      axios
-        .get(`${baseApiUrl}/${id}`)
-        .then(res => {
-          resolve(res.data);
-        })
-        .catch(err => {
-          reject(err);
-        });
-    });
+  async find(id: string | number, { signal }: RequestOptions = {}): Promise<IBankAccountMySuffix> {
+    const res = await axios.get(entityUrl(baseApiUrl, id), { signal });
+    return res.data;
   }
 
-  retrieve(): Promise<any> {
-    return new Promise<any>((resolve, reject) => {
-      axios
-        .get(baseApiUrl)
-        .then(res => {
-          resolve(res);
-        })
-        .catch(err => {
-          reject(err);
-        });
-    });
+  retrieve({ signal, ...paginationQuery }: PaginationQuery & RequestOptions = {}): Promise<AxiosResponse<IBankAccountMySuffix[]>> {
+    const query = buildPaginationQueryOpts(paginationQuery);
+    return axios.get(query ? `${baseApiUrl}?${query}` : baseApiUrl, { signal });
   }
 
-  delete(id: number): Promise<any> {
-    return new Promise<any>((resolve, reject) => {
-      axios
-        .delete(`${baseApiUrl}/${id}`)
-        .then(res => {
-          resolve(res);
-        })
-        .catch(err => {
-          reject(err);
-        });
-    });
+  delete(id: number): Promise<AxiosResponse<void>> {
+    return axios.delete(entityUrl(baseApiUrl, id));
   }
 
-  create(entity: IBankAccountMySuffix): Promise<IBankAccountMySuffix> {
-    return new Promise<IBankAccountMySuffix>((resolve, reject) => {
-      axios
-        .post(baseApiUrl, entity)
-        .then(res => {
-          resolve(res.data);
-        })
-        .catch(err => {
-          reject(err);
-        });
-    });
+  async create(entity: IBankAccountMySuffix): Promise<IBankAccountMySuffix> {
+    const res = await axios.post(baseApiUrl, entity);
+    return res.data;
   }
 
-  update(entity: IBankAccountMySuffix): Promise<IBankAccountMySuffix> {
-    return new Promise<IBankAccountMySuffix>((resolve, reject) => {
-      axios
-        .put(`${baseApiUrl}/${entity.id}`, entity)
-        .then(res => {
-          resolve(res.data);
-        })
-        .catch(err => {
-          reject(err);
-        });
-    });
+  async update(entity: IBankAccountMySuffix): Promise<IBankAccountMySuffix> {
+    const res = await axios.put(entityUrl(baseApiUrl, entity.id!), entity);
+    return res.data;
   }
 
-  partialUpdate(entity: IBankAccountMySuffix): Promise<IBankAccountMySuffix> {
-    return new Promise<IBankAccountMySuffix>((resolve, reject) => {
-      axios
-        .patch(`${baseApiUrl}/${entity.id}`, entity)
-        .then(res => {
-          resolve(res.data);
-        })
-        .catch(err => {
-          reject(err);
-        });
-    });
+  async partialUpdate(entity: IBankAccountMySuffix): Promise<IBankAccountMySuffix> {
+    const res = await axios.patch(entityUrl(baseApiUrl, entity.id!), entity);
+    return res.data;
   }
 }
+
+export const bankAccountServiceKey: InjectionKey<() => BankAccountMySuffixService> = Symbol.for('jhipster:bankAccountService');

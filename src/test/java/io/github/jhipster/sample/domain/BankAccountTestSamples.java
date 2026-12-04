@@ -12,11 +12,11 @@ public class BankAccountTestSamples {
     private static final AtomicInteger intCount = new AtomicInteger(random.nextInt() + 2 * Short.MAX_VALUE);
 
     public static BankAccount getBankAccountSample1() {
-        return new BankAccount().id(1L).name("name1").bankNumber(1).agencyNumber(1L);
+        return new BankAccount().id(1L).name("name1").bankNumber(1).agencyNumber(1L).attachmentContentType("attachmentContentType1");
     }
 
     public static BankAccount getBankAccountSample2() {
-        return new BankAccount().id(2L).name("name2").bankNumber(2).agencyNumber(2L);
+        return new BankAccount().id(2L).name("name2").bankNumber(2).agencyNumber(2L).attachmentContentType("attachmentContentType2");
     }
 
     public static BankAccount getBankAccountRandomSampleGenerator() {
@@ -24,6 +24,7 @@ public class BankAccountTestSamples {
             .id(longCount.incrementAndGet())
             .name(UUID.randomUUID().toString())
             .bankNumber(intCount.incrementAndGet())
-            .agencyNumber(longCount.incrementAndGet());
+            .agencyNumber(longCount.incrementAndGet())
+            .attachmentContentType(UUID.randomUUID().toString());
     }
 }

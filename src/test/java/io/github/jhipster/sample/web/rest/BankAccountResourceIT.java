@@ -1,11 +1,11 @@
 package io.github.jhipster.sample.web.rest;
 
 import static io.github.jhipster.sample.domain.BankAccountAsserts.*;
-import static io.github.jhipster.sample.web.rest.TestUtil.createUpdateProxyForBean;
-import static io.github.jhipster.sample.web.rest.TestUtil.sameNumber;
+import static io.github.jhipster.sample.test.util.TestUtil.convertObjectToPartialUpdateBody;
+import static io.github.jhipster.sample.test.util.TestUtil.createUpdateProxyForBean;
+import static io.github.jhipster.sample.test.util.TestUtil.sameNumber;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasItem;
-import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -15,79 +15,80 @@ import io.github.jhipster.sample.domain.User;
 import io.github.jhipster.sample.domain.enumeration.BankAccountType;
 import io.github.jhipster.sample.repository.BankAccountRepository;
 import io.github.jhipster.sample.repository.UserRepository;
-import io.github.jhipster.sample.service.BankAccountService;
 import io.github.jhipster.sample.service.dto.BankAccountDTO;
 import io.github.jhipster.sample.service.mapper.BankAccountMapper;
+import io.github.jhipster.sample.test.util.TestUtil;
 import jakarta.persistence.EntityManager;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.Base64;
 import java.util.Random;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.data.domain.Pageable;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 /**
  * Integration tests for the {@link BankAccountResource} REST controller.
  */
 @IntegrationTest
-@ExtendWith(MockitoExtension.class)
 @AutoConfigureMockMvc
 @WithMockUser
 class BankAccountResourceIT {
 
-    private static final String DEFAULT_NAME = "AAAAAAAAAA";
-    private static final String UPDATED_NAME = "BBBBBBBBBB";
+    private static final String DEFAULT_NAME = "everlasting pulse";
+    private static final String UPDATED_NAME = "flash forenenst";
 
-    private static final Integer DEFAULT_BANK_NUMBER = 1;
-    private static final Integer UPDATED_BANK_NUMBER = 2;
-    private static final Integer SMALLER_BANK_NUMBER = 1 - 1;
+    private static final Integer DEFAULT_BANK_NUMBER = 21244;
+    private static final Integer UPDATED_BANK_NUMBER = 31137;
+    private static final Integer SMALLER_BANK_NUMBER = 8586;
 
-    private static final Long DEFAULT_AGENCY_NUMBER = 1L;
-    private static final Long UPDATED_AGENCY_NUMBER = 2L;
-    private static final Long SMALLER_AGENCY_NUMBER = 1L - 1L;
+    private static final Long DEFAULT_AGENCY_NUMBER = 8577L;
+    private static final Long UPDATED_AGENCY_NUMBER = 13273L;
+    private static final Long SMALLER_AGENCY_NUMBER = 2833L;
 
-    private static final Float DEFAULT_LAST_OPERATION_DURATION = 1F;
-    private static final Float UPDATED_LAST_OPERATION_DURATION = 2F;
-    private static final Float SMALLER_LAST_OPERATION_DURATION = 1F - 1F;
+    private static final Float DEFAULT_LAST_OPERATION_DURATION = 24890.01F;
+    private static final Float UPDATED_LAST_OPERATION_DURATION = 26305.88F;
+    private static final Float SMALLER_LAST_OPERATION_DURATION = 22496.24F;
 
-    private static final Double DEFAULT_MEAN_OPERATION_DURATION = 1D;
-    private static final Double UPDATED_MEAN_OPERATION_DURATION = 2D;
-    private static final Double SMALLER_MEAN_OPERATION_DURATION = 1D - 1D;
+    private static final Double DEFAULT_MEAN_OPERATION_DURATION = 14160.49D;
+    private static final Double UPDATED_MEAN_OPERATION_DURATION = 31833.44D;
+    private static final Double SMALLER_MEAN_OPERATION_DURATION = 1933.2D;
 
-    private static final BigDecimal DEFAULT_BALANCE = new BigDecimal(1);
-    private static final BigDecimal UPDATED_BALANCE = new BigDecimal(2);
-    private static final BigDecimal SMALLER_BALANCE = new BigDecimal(1 - 1);
+    private static final BigDecimal DEFAULT_BALANCE = new BigDecimal("18724.12");
+    private static final BigDecimal UPDATED_BALANCE = new BigDecimal("21051.35");
+    private static final BigDecimal SMALLER_BALANCE = new BigDecimal("7724.08");
 
-    private static final LocalDate DEFAULT_OPENING_DAY = LocalDate.ofEpochDay(0L);
-    private static final LocalDate UPDATED_OPENING_DAY = LocalDate.parse("2019-12-22");
-    private static final LocalDate SMALLER_OPENING_DAY = LocalDate.ofEpochDay(-1L);
+    private static final LocalDate DEFAULT_OPENING_DAY = LocalDate.parse("2015-08-04");
+    private static final LocalDate UPDATED_OPENING_DAY = LocalDate.parse("2015-08-05");
+    private static final LocalDate SMALLER_OPENING_DAY = LocalDate.parse("2015-08-03");
 
-    private static final Instant DEFAULT_LAST_OPERATION_DATE = Instant.ofEpochMilli(0L);
-    private static final Instant UPDATED_LAST_OPERATION_DATE = Instant.ofEpochMilli(1577000884780L);
+    private static final Instant DEFAULT_LAST_OPERATION_DATE = Instant.parse("2015-08-04T20:57:00.000Z");
+    private static final Instant UPDATED_LAST_OPERATION_DATE = Instant.parse("2015-08-05T10:50:00.000Z");
 
     private static final Boolean DEFAULT_ACTIVE = false;
     private static final Boolean UPDATED_ACTIVE = true;
 
-    private static final BankAccountType DEFAULT_ACCOUNT_TYPE = BankAccountType.CHECKING;
+    private static final BankAccountType DEFAULT_ACCOUNT_TYPE = BankAccountType.LOAN;
     private static final BankAccountType UPDATED_ACCOUNT_TYPE = BankAccountType.SAVINGS;
 
     private static final byte[] DEFAULT_ATTACHMENT = TestUtil.createByteArray(1, "0");
     private static final byte[] UPDATED_ATTACHMENT = TestUtil.createByteArray(1, "1");
+
     private static final String DEFAULT_ATTACHMENT_CONTENT_TYPE = "image/jpg";
     private static final String UPDATED_ATTACHMENT_CONTENT_TYPE = "image/png";
 
@@ -109,14 +110,8 @@ class BankAccountResourceIT {
     @Autowired
     private UserRepository userRepository;
 
-    @Mock
-    private BankAccountRepository bankAccountRepositoryMock;
-
     @Autowired
     private BankAccountMapper bankAccountMapper;
-
-    @Mock
-    private BankAccountService bankAccountServiceMock;
 
     @Autowired
     private EntityManager em;
@@ -231,6 +226,30 @@ class BankAccountResourceIT {
 
     @Test
     @Transactional
+    void patchBankAccountWithOutOfRangeId() throws Exception {
+        // Initialize the database
+        insertedBankAccount = bankAccountRepository.saveAndFlush(bankAccount);
+
+        long databaseSizeBeforeUpdate = getRepositoryCount();
+
+        // An id out of the range of its type is not the id of the url, even if it wraps around to it
+        var patchJson = om.createObjectNode();
+        patchJson.put("id", java.math.BigInteger.valueOf(insertedBankAccount.getId()).add(java.math.BigInteger.ONE.shiftLeft(64)));
+
+        restBankAccountMockMvc
+            .perform(
+                patch(ENTITY_API_URL_ID, insertedBankAccount.getId())
+                    .contentType("application/merge-patch+json")
+                    .content(om.writeValueAsBytes(patchJson))
+            )
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.message").value("error.idinvalid"));
+
+        assertSameRepositoryCount(databaseSizeBeforeUpdate);
+    }
+
+    @Test
+    @Transactional
     void checkNameIsRequired() throws Exception {
         long databaseSizeBeforeTest = getRepositoryCount();
         // set the field null
@@ -263,6 +282,26 @@ class BankAccountResourceIT {
         assertSameRepositoryCount(databaseSizeBeforeTest);
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = { "name", "balance" })
+    @Transactional
+    void checkFieldIsRequiredOnPatch(String fieldName) throws Exception {
+        // Initialize the database
+        insertedBankAccount = bankAccountRepository.saveAndFlush(bankAccount);
+
+        // Patch the field to null, which fails.
+        ObjectNode bankAccountDTOPatch = om.valueToTree(bankAccountMapper.toDto(bankAccount));
+        bankAccountDTOPatch.putNull(fieldName);
+
+        restBankAccountMockMvc
+            .perform(
+                patch(ENTITY_API_URL_ID, bankAccount.getId())
+                    .contentType("application/merge-patch+json")
+                    .content(om.writeValueAsBytes(bankAccountDTOPatch))
+            )
+            .andExpect(status().isBadRequest());
+    }
+
     @Test
     @Transactional
     void getAllBankAccounts() throws Exception {
@@ -277,34 +316,32 @@ class BankAccountResourceIT {
             .andExpect(jsonPath("$.[*].id").value(hasItem(bankAccount.getId().intValue())))
             .andExpect(jsonPath("$.[*].name").value(hasItem(DEFAULT_NAME)))
             .andExpect(jsonPath("$.[*].bankNumber").value(hasItem(DEFAULT_BANK_NUMBER)))
-            .andExpect(jsonPath("$.[*].agencyNumber").value(hasItem(DEFAULT_AGENCY_NUMBER.intValue())))
-            .andExpect(jsonPath("$.[*].lastOperationDuration").value(hasItem(DEFAULT_LAST_OPERATION_DURATION.doubleValue())))
-            .andExpect(jsonPath("$.[*].meanOperationDuration").value(hasItem(DEFAULT_MEAN_OPERATION_DURATION)))
+            .andExpect(jsonPath("$.[*].agencyNumber").value(hasItem(sameNumber(BigDecimal.valueOf(DEFAULT_AGENCY_NUMBER)))))
+            .andExpect(jsonPath("$.[*].lastOperationDuration").value(hasItem(Double.valueOf(DEFAULT_LAST_OPERATION_DURATION.toString()))))
+            .andExpect(
+                jsonPath("$.[*].meanOperationDuration").value(hasItem(sameNumber(BigDecimal.valueOf(DEFAULT_MEAN_OPERATION_DURATION))))
+            )
             .andExpect(jsonPath("$.[*].balance").value(hasItem(sameNumber(DEFAULT_BALANCE))))
             .andExpect(jsonPath("$.[*].openingDay").value(hasItem(DEFAULT_OPENING_DAY.toString())))
             .andExpect(jsonPath("$.[*].lastOperationDate").value(hasItem(DEFAULT_LAST_OPERATION_DATE.toString())))
             .andExpect(jsonPath("$.[*].active").value(hasItem(DEFAULT_ACTIVE)))
             .andExpect(jsonPath("$.[*].accountType").value(hasItem(DEFAULT_ACCOUNT_TYPE.toString())))
-            .andExpect(jsonPath("$.[*].attachmentContentType").value(hasItem(DEFAULT_ATTACHMENT_CONTENT_TYPE)))
             .andExpect(jsonPath("$.[*].attachment").value(hasItem(Base64.getEncoder().encodeToString(DEFAULT_ATTACHMENT))))
+            .andExpect(jsonPath("$.[*].attachmentContentType").value(hasItem(DEFAULT_ATTACHMENT_CONTENT_TYPE)))
             .andExpect(jsonPath("$.[*].description").value(hasItem(DEFAULT_DESCRIPTION)));
     }
 
-    @SuppressWarnings({ "unchecked" })
-    void getAllBankAccountsWithEagerRelationshipsIsEnabled() throws Exception {
-        when(bankAccountServiceMock.findAllWithEagerRelationships()).thenReturn(new ArrayList<>());
+    @Test
+    @Transactional
+    void getAllBankAccountsWithoutEagerRelationships() throws Exception {
+        // Initialize the database
+        insertedBankAccount = bankAccountRepository.saveAndFlush(bankAccount);
 
-        restBankAccountMockMvc.perform(get(ENTITY_API_URL + "?eagerload=true")).andExpect(status().isOk());
-
-        verify(bankAccountServiceMock, times(1)).findAllWithEagerRelationships();
-    }
-
-    @SuppressWarnings({ "unchecked" })
-    void getAllBankAccountsWithEagerRelationshipsIsNotEnabled() throws Exception {
-        when(bankAccountServiceMock.findAllWithEagerRelationships()).thenReturn(new ArrayList<>());
-
-        restBankAccountMockMvc.perform(get(ENTITY_API_URL + "?eagerload=false")).andExpect(status().isOk());
-        verify(bankAccountRepositoryMock, times(1)).findAll(any(Pageable.class));
+        // Get all the bankAccountList without loading the relationships
+        restBankAccountMockMvc
+            .perform(get(ENTITY_API_URL + "?eagerload=false&sort=id,desc"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.[*].id").value(hasItem(bankAccount.getId().intValue())));
     }
 
     @Test
@@ -321,16 +358,16 @@ class BankAccountResourceIT {
             .andExpect(jsonPath("$.id").value(bankAccount.getId().intValue()))
             .andExpect(jsonPath("$.name").value(DEFAULT_NAME))
             .andExpect(jsonPath("$.bankNumber").value(DEFAULT_BANK_NUMBER))
-            .andExpect(jsonPath("$.agencyNumber").value(DEFAULT_AGENCY_NUMBER.intValue()))
-            .andExpect(jsonPath("$.lastOperationDuration").value(DEFAULT_LAST_OPERATION_DURATION.doubleValue()))
-            .andExpect(jsonPath("$.meanOperationDuration").value(DEFAULT_MEAN_OPERATION_DURATION))
+            .andExpect(jsonPath("$.agencyNumber").value(sameNumber(BigDecimal.valueOf(DEFAULT_AGENCY_NUMBER))))
+            .andExpect(jsonPath("$.lastOperationDuration").value(Double.valueOf(DEFAULT_LAST_OPERATION_DURATION.toString())))
+            .andExpect(jsonPath("$.meanOperationDuration").value(sameNumber(BigDecimal.valueOf(DEFAULT_MEAN_OPERATION_DURATION))))
             .andExpect(jsonPath("$.balance").value(sameNumber(DEFAULT_BALANCE)))
             .andExpect(jsonPath("$.openingDay").value(DEFAULT_OPENING_DAY.toString()))
             .andExpect(jsonPath("$.lastOperationDate").value(DEFAULT_LAST_OPERATION_DATE.toString()))
             .andExpect(jsonPath("$.active").value(DEFAULT_ACTIVE))
             .andExpect(jsonPath("$.accountType").value(DEFAULT_ACCOUNT_TYPE.toString()))
-            .andExpect(jsonPath("$.attachmentContentType").value(DEFAULT_ATTACHMENT_CONTENT_TYPE))
             .andExpect(jsonPath("$.attachment").value(Base64.getEncoder().encodeToString(DEFAULT_ATTACHMENT)))
+            .andExpect(jsonPath("$.attachmentContentType").value(DEFAULT_ATTACHMENT_CONTENT_TYPE))
             .andExpect(jsonPath("$.description").value(DEFAULT_DESCRIPTION));
     }
 
@@ -342,646 +379,172 @@ class BankAccountResourceIT {
 
         Long id = bankAccount.getId();
 
-        defaultBankAccountFiltering("id.equals=" + id, "id.notEquals=" + id);
+        defaultBankAccountShouldBeFound("id.equals", id);
+        defaultBankAccountShouldNotBeFound("id.notEquals", id);
 
-        defaultBankAccountFiltering("id.greaterThanOrEqual=" + id, "id.greaterThan=" + id);
+        defaultBankAccountShouldBeFound("id.greaterThanOrEqual", id);
+        defaultBankAccountShouldNotBeFound("id.greaterThan", id);
 
-        defaultBankAccountFiltering("id.lessThanOrEqual=" + id, "id.lessThan=" + id);
+        defaultBankAccountShouldBeFound("id.lessThanOrEqual", id);
+        defaultBankAccountShouldNotBeFound("id.lessThan", id);
     }
 
-    @Test
+    /**
+     * The filters of the fields: each one with the values that find the default entity, and the ones that do not.
+     */
+    static Stream<Arguments> fieldFilters() {
+        return Stream.<Arguments>builder()
+            .add(Arguments.of("name.equals", values(DEFAULT_NAME), values(UPDATED_NAME)))
+            .add(Arguments.of("name.in", values(DEFAULT_NAME, UPDATED_NAME), values(UPDATED_NAME)))
+            .add(Arguments.of("name.specified", values(true), values(false)))
+            // A longer text than the value is never contained in it.
+            .add(Arguments.of("name.contains", values(DEFAULT_NAME), values(DEFAULT_NAME + "x")))
+            .add(Arguments.of("name.doesNotContain", values(DEFAULT_NAME + "x"), values(DEFAULT_NAME)))
+            .add(Arguments.of("bankNumber.equals", values(DEFAULT_BANK_NUMBER), values(UPDATED_BANK_NUMBER)))
+            .add(Arguments.of("bankNumber.in", values(DEFAULT_BANK_NUMBER, UPDATED_BANK_NUMBER), values(UPDATED_BANK_NUMBER)))
+            .add(Arguments.of("bankNumber.specified", values(true), values(false)))
+            .add(Arguments.of("bankNumber.greaterThanOrEqual", values(DEFAULT_BANK_NUMBER), values(UPDATED_BANK_NUMBER)))
+            .add(Arguments.of("bankNumber.lessThanOrEqual", values(DEFAULT_BANK_NUMBER), values(SMALLER_BANK_NUMBER)))
+            .add(Arguments.of("bankNumber.lessThan", values(UPDATED_BANK_NUMBER), values(DEFAULT_BANK_NUMBER)))
+            .add(Arguments.of("bankNumber.greaterThan", values(SMALLER_BANK_NUMBER), values(DEFAULT_BANK_NUMBER)))
+            .add(Arguments.of("agencyNumber.equals", values(DEFAULT_AGENCY_NUMBER), values(UPDATED_AGENCY_NUMBER)))
+            .add(Arguments.of("agencyNumber.in", values(DEFAULT_AGENCY_NUMBER, UPDATED_AGENCY_NUMBER), values(UPDATED_AGENCY_NUMBER)))
+            .add(Arguments.of("agencyNumber.specified", values(true), values(false)))
+            .add(Arguments.of("agencyNumber.greaterThanOrEqual", values(DEFAULT_AGENCY_NUMBER), values(UPDATED_AGENCY_NUMBER)))
+            .add(Arguments.of("agencyNumber.lessThanOrEqual", values(DEFAULT_AGENCY_NUMBER), values(SMALLER_AGENCY_NUMBER)))
+            .add(Arguments.of("agencyNumber.lessThan", values(UPDATED_AGENCY_NUMBER), values(DEFAULT_AGENCY_NUMBER)))
+            .add(Arguments.of("agencyNumber.greaterThan", values(SMALLER_AGENCY_NUMBER), values(DEFAULT_AGENCY_NUMBER)))
+            .add(
+                Arguments.of(
+                    "lastOperationDuration.equals",
+                    values(DEFAULT_LAST_OPERATION_DURATION),
+                    values(UPDATED_LAST_OPERATION_DURATION)
+                )
+            )
+            .add(
+                Arguments.of(
+                    "lastOperationDuration.in",
+                    values(DEFAULT_LAST_OPERATION_DURATION, UPDATED_LAST_OPERATION_DURATION),
+                    values(UPDATED_LAST_OPERATION_DURATION)
+                )
+            )
+            .add(Arguments.of("lastOperationDuration.specified", values(true), values(false)))
+            .add(
+                Arguments.of(
+                    "lastOperationDuration.greaterThanOrEqual",
+                    values(DEFAULT_LAST_OPERATION_DURATION),
+                    values(UPDATED_LAST_OPERATION_DURATION)
+                )
+            )
+            .add(
+                Arguments.of(
+                    "lastOperationDuration.lessThanOrEqual",
+                    values(DEFAULT_LAST_OPERATION_DURATION),
+                    values(SMALLER_LAST_OPERATION_DURATION)
+                )
+            )
+            .add(
+                Arguments.of(
+                    "lastOperationDuration.lessThan",
+                    values(UPDATED_LAST_OPERATION_DURATION),
+                    values(DEFAULT_LAST_OPERATION_DURATION)
+                )
+            )
+            .add(
+                Arguments.of(
+                    "lastOperationDuration.greaterThan",
+                    values(SMALLER_LAST_OPERATION_DURATION),
+                    values(DEFAULT_LAST_OPERATION_DURATION)
+                )
+            )
+            .add(
+                Arguments.of(
+                    "meanOperationDuration.equals",
+                    values(DEFAULT_MEAN_OPERATION_DURATION),
+                    values(UPDATED_MEAN_OPERATION_DURATION)
+                )
+            )
+            .add(
+                Arguments.of(
+                    "meanOperationDuration.in",
+                    values(DEFAULT_MEAN_OPERATION_DURATION, UPDATED_MEAN_OPERATION_DURATION),
+                    values(UPDATED_MEAN_OPERATION_DURATION)
+                )
+            )
+            .add(Arguments.of("meanOperationDuration.specified", values(true), values(false)))
+            .add(
+                Arguments.of(
+                    "meanOperationDuration.greaterThanOrEqual",
+                    values(DEFAULT_MEAN_OPERATION_DURATION),
+                    values(UPDATED_MEAN_OPERATION_DURATION)
+                )
+            )
+            .add(
+                Arguments.of(
+                    "meanOperationDuration.lessThanOrEqual",
+                    values(DEFAULT_MEAN_OPERATION_DURATION),
+                    values(SMALLER_MEAN_OPERATION_DURATION)
+                )
+            )
+            .add(
+                Arguments.of(
+                    "meanOperationDuration.lessThan",
+                    values(UPDATED_MEAN_OPERATION_DURATION),
+                    values(DEFAULT_MEAN_OPERATION_DURATION)
+                )
+            )
+            .add(
+                Arguments.of(
+                    "meanOperationDuration.greaterThan",
+                    values(SMALLER_MEAN_OPERATION_DURATION),
+                    values(DEFAULT_MEAN_OPERATION_DURATION)
+                )
+            )
+            .add(Arguments.of("balance.equals", values(DEFAULT_BALANCE), values(UPDATED_BALANCE)))
+            .add(Arguments.of("balance.in", values(DEFAULT_BALANCE, UPDATED_BALANCE), values(UPDATED_BALANCE)))
+            .add(Arguments.of("balance.specified", values(true), values(false)))
+            .add(Arguments.of("balance.greaterThanOrEqual", values(DEFAULT_BALANCE), values(UPDATED_BALANCE)))
+            .add(Arguments.of("balance.lessThanOrEqual", values(DEFAULT_BALANCE), values(SMALLER_BALANCE)))
+            .add(Arguments.of("balance.lessThan", values(UPDATED_BALANCE), values(DEFAULT_BALANCE)))
+            .add(Arguments.of("balance.greaterThan", values(SMALLER_BALANCE), values(DEFAULT_BALANCE)))
+            .add(Arguments.of("openingDay.equals", values(DEFAULT_OPENING_DAY), values(UPDATED_OPENING_DAY)))
+            .add(Arguments.of("openingDay.in", values(DEFAULT_OPENING_DAY, UPDATED_OPENING_DAY), values(UPDATED_OPENING_DAY)))
+            .add(Arguments.of("openingDay.specified", values(true), values(false)))
+            .add(Arguments.of("openingDay.greaterThanOrEqual", values(DEFAULT_OPENING_DAY), values(UPDATED_OPENING_DAY)))
+            .add(Arguments.of("openingDay.lessThanOrEqual", values(DEFAULT_OPENING_DAY), values(SMALLER_OPENING_DAY)))
+            .add(Arguments.of("openingDay.lessThan", values(UPDATED_OPENING_DAY), values(DEFAULT_OPENING_DAY)))
+            .add(Arguments.of("openingDay.greaterThan", values(SMALLER_OPENING_DAY), values(DEFAULT_OPENING_DAY)))
+            .add(Arguments.of("lastOperationDate.equals", values(DEFAULT_LAST_OPERATION_DATE), values(UPDATED_LAST_OPERATION_DATE)))
+            .add(
+                Arguments.of(
+                    "lastOperationDate.in",
+                    values(DEFAULT_LAST_OPERATION_DATE, UPDATED_LAST_OPERATION_DATE),
+                    values(UPDATED_LAST_OPERATION_DATE)
+                )
+            )
+            .add(Arguments.of("lastOperationDate.specified", values(true), values(false)))
+            .add(Arguments.of("active.equals", values(DEFAULT_ACTIVE), values(UPDATED_ACTIVE)))
+            .add(Arguments.of("active.in", values(DEFAULT_ACTIVE, UPDATED_ACTIVE), values(UPDATED_ACTIVE)))
+            .add(Arguments.of("active.specified", values(true), values(false)))
+            .add(Arguments.of("accountType.equals", values(DEFAULT_ACCOUNT_TYPE), values(UPDATED_ACCOUNT_TYPE)))
+            .add(Arguments.of("accountType.in", values(DEFAULT_ACCOUNT_TYPE, UPDATED_ACCOUNT_TYPE), values(UPDATED_ACCOUNT_TYPE)))
+            .add(Arguments.of("accountType.specified", values(true), values(false)))
+            .build();
+    }
+
+    private static Object[] values(Object... values) {
+        return values;
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("fieldFilters")
     @Transactional
-    void getAllBankAccountsByNameIsEqualToSomething() throws Exception {
+    void getAllBankAccountsByFieldFilter(String filter, Object[] shouldBeFound, Object[] shouldNotBeFound) throws Exception {
         // Initialize the database
         insertedBankAccount = bankAccountRepository.saveAndFlush(bankAccount);
 
-        // Get all the bankAccountList where name equals to
-        defaultBankAccountFiltering("name.equals=" + DEFAULT_NAME, "name.equals=" + UPDATED_NAME);
-    }
-
-    @Test
-    @Transactional
-    void getAllBankAccountsByNameIsInShouldWork() throws Exception {
-        // Initialize the database
-        insertedBankAccount = bankAccountRepository.saveAndFlush(bankAccount);
-
-        // Get all the bankAccountList where name in
-        defaultBankAccountFiltering("name.in=" + DEFAULT_NAME + "," + UPDATED_NAME, "name.in=" + UPDATED_NAME);
-    }
-
-    @Test
-    @Transactional
-    void getAllBankAccountsByNameIsNullOrNotNull() throws Exception {
-        // Initialize the database
-        insertedBankAccount = bankAccountRepository.saveAndFlush(bankAccount);
-
-        // Get all the bankAccountList where name is not null
-        defaultBankAccountFiltering("name.specified=true", "name.specified=false");
-    }
-
-    @Test
-    @Transactional
-    void getAllBankAccountsByNameContainsSomething() throws Exception {
-        // Initialize the database
-        insertedBankAccount = bankAccountRepository.saveAndFlush(bankAccount);
-
-        // Get all the bankAccountList where name contains
-        defaultBankAccountFiltering("name.contains=" + DEFAULT_NAME, "name.contains=" + UPDATED_NAME);
-    }
-
-    @Test
-    @Transactional
-    void getAllBankAccountsByNameNotContainsSomething() throws Exception {
-        // Initialize the database
-        insertedBankAccount = bankAccountRepository.saveAndFlush(bankAccount);
-
-        // Get all the bankAccountList where name does not contain
-        defaultBankAccountFiltering("name.doesNotContain=" + UPDATED_NAME, "name.doesNotContain=" + DEFAULT_NAME);
-    }
-
-    @Test
-    @Transactional
-    void getAllBankAccountsByBankNumberIsEqualToSomething() throws Exception {
-        // Initialize the database
-        insertedBankAccount = bankAccountRepository.saveAndFlush(bankAccount);
-
-        // Get all the bankAccountList where bankNumber equals to
-        defaultBankAccountFiltering("bankNumber.equals=" + DEFAULT_BANK_NUMBER, "bankNumber.equals=" + UPDATED_BANK_NUMBER);
-    }
-
-    @Test
-    @Transactional
-    void getAllBankAccountsByBankNumberIsInShouldWork() throws Exception {
-        // Initialize the database
-        insertedBankAccount = bankAccountRepository.saveAndFlush(bankAccount);
-
-        // Get all the bankAccountList where bankNumber in
-        defaultBankAccountFiltering(
-            "bankNumber.in=" + DEFAULT_BANK_NUMBER + "," + UPDATED_BANK_NUMBER,
-            "bankNumber.in=" + UPDATED_BANK_NUMBER
-        );
-    }
-
-    @Test
-    @Transactional
-    void getAllBankAccountsByBankNumberIsNullOrNotNull() throws Exception {
-        // Initialize the database
-        insertedBankAccount = bankAccountRepository.saveAndFlush(bankAccount);
-
-        // Get all the bankAccountList where bankNumber is not null
-        defaultBankAccountFiltering("bankNumber.specified=true", "bankNumber.specified=false");
-    }
-
-    @Test
-    @Transactional
-    void getAllBankAccountsByBankNumberIsGreaterThanOrEqualToSomething() throws Exception {
-        // Initialize the database
-        insertedBankAccount = bankAccountRepository.saveAndFlush(bankAccount);
-
-        // Get all the bankAccountList where bankNumber is greater than or equal to
-        defaultBankAccountFiltering(
-            "bankNumber.greaterThanOrEqual=" + DEFAULT_BANK_NUMBER,
-            "bankNumber.greaterThanOrEqual=" + UPDATED_BANK_NUMBER
-        );
-    }
-
-    @Test
-    @Transactional
-    void getAllBankAccountsByBankNumberIsLessThanOrEqualToSomething() throws Exception {
-        // Initialize the database
-        insertedBankAccount = bankAccountRepository.saveAndFlush(bankAccount);
-
-        // Get all the bankAccountList where bankNumber is less than or equal to
-        defaultBankAccountFiltering(
-            "bankNumber.lessThanOrEqual=" + DEFAULT_BANK_NUMBER,
-            "bankNumber.lessThanOrEqual=" + SMALLER_BANK_NUMBER
-        );
-    }
-
-    @Test
-    @Transactional
-    void getAllBankAccountsByBankNumberIsLessThanSomething() throws Exception {
-        // Initialize the database
-        insertedBankAccount = bankAccountRepository.saveAndFlush(bankAccount);
-
-        // Get all the bankAccountList where bankNumber is less than
-        defaultBankAccountFiltering("bankNumber.lessThan=" + UPDATED_BANK_NUMBER, "bankNumber.lessThan=" + DEFAULT_BANK_NUMBER);
-    }
-
-    @Test
-    @Transactional
-    void getAllBankAccountsByBankNumberIsGreaterThanSomething() throws Exception {
-        // Initialize the database
-        insertedBankAccount = bankAccountRepository.saveAndFlush(bankAccount);
-
-        // Get all the bankAccountList where bankNumber is greater than
-        defaultBankAccountFiltering("bankNumber.greaterThan=" + SMALLER_BANK_NUMBER, "bankNumber.greaterThan=" + DEFAULT_BANK_NUMBER);
-    }
-
-    @Test
-    @Transactional
-    void getAllBankAccountsByAgencyNumberIsEqualToSomething() throws Exception {
-        // Initialize the database
-        insertedBankAccount = bankAccountRepository.saveAndFlush(bankAccount);
-
-        // Get all the bankAccountList where agencyNumber equals to
-        defaultBankAccountFiltering("agencyNumber.equals=" + DEFAULT_AGENCY_NUMBER, "agencyNumber.equals=" + UPDATED_AGENCY_NUMBER);
-    }
-
-    @Test
-    @Transactional
-    void getAllBankAccountsByAgencyNumberIsInShouldWork() throws Exception {
-        // Initialize the database
-        insertedBankAccount = bankAccountRepository.saveAndFlush(bankAccount);
-
-        // Get all the bankAccountList where agencyNumber in
-        defaultBankAccountFiltering(
-            "agencyNumber.in=" + DEFAULT_AGENCY_NUMBER + "," + UPDATED_AGENCY_NUMBER,
-            "agencyNumber.in=" + UPDATED_AGENCY_NUMBER
-        );
-    }
-
-    @Test
-    @Transactional
-    void getAllBankAccountsByAgencyNumberIsNullOrNotNull() throws Exception {
-        // Initialize the database
-        insertedBankAccount = bankAccountRepository.saveAndFlush(bankAccount);
-
-        // Get all the bankAccountList where agencyNumber is not null
-        defaultBankAccountFiltering("agencyNumber.specified=true", "agencyNumber.specified=false");
-    }
-
-    @Test
-    @Transactional
-    void getAllBankAccountsByAgencyNumberIsGreaterThanOrEqualToSomething() throws Exception {
-        // Initialize the database
-        insertedBankAccount = bankAccountRepository.saveAndFlush(bankAccount);
-
-        // Get all the bankAccountList where agencyNumber is greater than or equal to
-        defaultBankAccountFiltering(
-            "agencyNumber.greaterThanOrEqual=" + DEFAULT_AGENCY_NUMBER,
-            "agencyNumber.greaterThanOrEqual=" + UPDATED_AGENCY_NUMBER
-        );
-    }
-
-    @Test
-    @Transactional
-    void getAllBankAccountsByAgencyNumberIsLessThanOrEqualToSomething() throws Exception {
-        // Initialize the database
-        insertedBankAccount = bankAccountRepository.saveAndFlush(bankAccount);
-
-        // Get all the bankAccountList where agencyNumber is less than or equal to
-        defaultBankAccountFiltering(
-            "agencyNumber.lessThanOrEqual=" + DEFAULT_AGENCY_NUMBER,
-            "agencyNumber.lessThanOrEqual=" + SMALLER_AGENCY_NUMBER
-        );
-    }
-
-    @Test
-    @Transactional
-    void getAllBankAccountsByAgencyNumberIsLessThanSomething() throws Exception {
-        // Initialize the database
-        insertedBankAccount = bankAccountRepository.saveAndFlush(bankAccount);
-
-        // Get all the bankAccountList where agencyNumber is less than
-        defaultBankAccountFiltering("agencyNumber.lessThan=" + UPDATED_AGENCY_NUMBER, "agencyNumber.lessThan=" + DEFAULT_AGENCY_NUMBER);
-    }
-
-    @Test
-    @Transactional
-    void getAllBankAccountsByAgencyNumberIsGreaterThanSomething() throws Exception {
-        // Initialize the database
-        insertedBankAccount = bankAccountRepository.saveAndFlush(bankAccount);
-
-        // Get all the bankAccountList where agencyNumber is greater than
-        defaultBankAccountFiltering(
-            "agencyNumber.greaterThan=" + SMALLER_AGENCY_NUMBER,
-            "agencyNumber.greaterThan=" + DEFAULT_AGENCY_NUMBER
-        );
-    }
-
-    @Test
-    @Transactional
-    void getAllBankAccountsByLastOperationDurationIsEqualToSomething() throws Exception {
-        // Initialize the database
-        insertedBankAccount = bankAccountRepository.saveAndFlush(bankAccount);
-
-        // Get all the bankAccountList where lastOperationDuration equals to
-        defaultBankAccountFiltering(
-            "lastOperationDuration.equals=" + DEFAULT_LAST_OPERATION_DURATION,
-            "lastOperationDuration.equals=" + UPDATED_LAST_OPERATION_DURATION
-        );
-    }
-
-    @Test
-    @Transactional
-    void getAllBankAccountsByLastOperationDurationIsInShouldWork() throws Exception {
-        // Initialize the database
-        insertedBankAccount = bankAccountRepository.saveAndFlush(bankAccount);
-
-        // Get all the bankAccountList where lastOperationDuration in
-        defaultBankAccountFiltering(
-            "lastOperationDuration.in=" + DEFAULT_LAST_OPERATION_DURATION + "," + UPDATED_LAST_OPERATION_DURATION,
-            "lastOperationDuration.in=" + UPDATED_LAST_OPERATION_DURATION
-        );
-    }
-
-    @Test
-    @Transactional
-    void getAllBankAccountsByLastOperationDurationIsNullOrNotNull() throws Exception {
-        // Initialize the database
-        insertedBankAccount = bankAccountRepository.saveAndFlush(bankAccount);
-
-        // Get all the bankAccountList where lastOperationDuration is not null
-        defaultBankAccountFiltering("lastOperationDuration.specified=true", "lastOperationDuration.specified=false");
-    }
-
-    @Test
-    @Transactional
-    void getAllBankAccountsByLastOperationDurationIsGreaterThanOrEqualToSomething() throws Exception {
-        // Initialize the database
-        insertedBankAccount = bankAccountRepository.saveAndFlush(bankAccount);
-
-        // Get all the bankAccountList where lastOperationDuration is greater than or equal to
-        defaultBankAccountFiltering(
-            "lastOperationDuration.greaterThanOrEqual=" + DEFAULT_LAST_OPERATION_DURATION,
-            "lastOperationDuration.greaterThanOrEqual=" + UPDATED_LAST_OPERATION_DURATION
-        );
-    }
-
-    @Test
-    @Transactional
-    void getAllBankAccountsByLastOperationDurationIsLessThanOrEqualToSomething() throws Exception {
-        // Initialize the database
-        insertedBankAccount = bankAccountRepository.saveAndFlush(bankAccount);
-
-        // Get all the bankAccountList where lastOperationDuration is less than or equal to
-        defaultBankAccountFiltering(
-            "lastOperationDuration.lessThanOrEqual=" + DEFAULT_LAST_OPERATION_DURATION,
-            "lastOperationDuration.lessThanOrEqual=" + SMALLER_LAST_OPERATION_DURATION
-        );
-    }
-
-    @Test
-    @Transactional
-    void getAllBankAccountsByLastOperationDurationIsLessThanSomething() throws Exception {
-        // Initialize the database
-        insertedBankAccount = bankAccountRepository.saveAndFlush(bankAccount);
-
-        // Get all the bankAccountList where lastOperationDuration is less than
-        defaultBankAccountFiltering(
-            "lastOperationDuration.lessThan=" + UPDATED_LAST_OPERATION_DURATION,
-            "lastOperationDuration.lessThan=" + DEFAULT_LAST_OPERATION_DURATION
-        );
-    }
-
-    @Test
-    @Transactional
-    void getAllBankAccountsByLastOperationDurationIsGreaterThanSomething() throws Exception {
-        // Initialize the database
-        insertedBankAccount = bankAccountRepository.saveAndFlush(bankAccount);
-
-        // Get all the bankAccountList where lastOperationDuration is greater than
-        defaultBankAccountFiltering(
-            "lastOperationDuration.greaterThan=" + SMALLER_LAST_OPERATION_DURATION,
-            "lastOperationDuration.greaterThan=" + DEFAULT_LAST_OPERATION_DURATION
-        );
-    }
-
-    @Test
-    @Transactional
-    void getAllBankAccountsByMeanOperationDurationIsEqualToSomething() throws Exception {
-        // Initialize the database
-        insertedBankAccount = bankAccountRepository.saveAndFlush(bankAccount);
-
-        // Get all the bankAccountList where meanOperationDuration equals to
-        defaultBankAccountFiltering(
-            "meanOperationDuration.equals=" + DEFAULT_MEAN_OPERATION_DURATION,
-            "meanOperationDuration.equals=" + UPDATED_MEAN_OPERATION_DURATION
-        );
-    }
-
-    @Test
-    @Transactional
-    void getAllBankAccountsByMeanOperationDurationIsInShouldWork() throws Exception {
-        // Initialize the database
-        insertedBankAccount = bankAccountRepository.saveAndFlush(bankAccount);
-
-        // Get all the bankAccountList where meanOperationDuration in
-        defaultBankAccountFiltering(
-            "meanOperationDuration.in=" + DEFAULT_MEAN_OPERATION_DURATION + "," + UPDATED_MEAN_OPERATION_DURATION,
-            "meanOperationDuration.in=" + UPDATED_MEAN_OPERATION_DURATION
-        );
-    }
-
-    @Test
-    @Transactional
-    void getAllBankAccountsByMeanOperationDurationIsNullOrNotNull() throws Exception {
-        // Initialize the database
-        insertedBankAccount = bankAccountRepository.saveAndFlush(bankAccount);
-
-        // Get all the bankAccountList where meanOperationDuration is not null
-        defaultBankAccountFiltering("meanOperationDuration.specified=true", "meanOperationDuration.specified=false");
-    }
-
-    @Test
-    @Transactional
-    void getAllBankAccountsByMeanOperationDurationIsGreaterThanOrEqualToSomething() throws Exception {
-        // Initialize the database
-        insertedBankAccount = bankAccountRepository.saveAndFlush(bankAccount);
-
-        // Get all the bankAccountList where meanOperationDuration is greater than or equal to
-        defaultBankAccountFiltering(
-            "meanOperationDuration.greaterThanOrEqual=" + DEFAULT_MEAN_OPERATION_DURATION,
-            "meanOperationDuration.greaterThanOrEqual=" + UPDATED_MEAN_OPERATION_DURATION
-        );
-    }
-
-    @Test
-    @Transactional
-    void getAllBankAccountsByMeanOperationDurationIsLessThanOrEqualToSomething() throws Exception {
-        // Initialize the database
-        insertedBankAccount = bankAccountRepository.saveAndFlush(bankAccount);
-
-        // Get all the bankAccountList where meanOperationDuration is less than or equal to
-        defaultBankAccountFiltering(
-            "meanOperationDuration.lessThanOrEqual=" + DEFAULT_MEAN_OPERATION_DURATION,
-            "meanOperationDuration.lessThanOrEqual=" + SMALLER_MEAN_OPERATION_DURATION
-        );
-    }
-
-    @Test
-    @Transactional
-    void getAllBankAccountsByMeanOperationDurationIsLessThanSomething() throws Exception {
-        // Initialize the database
-        insertedBankAccount = bankAccountRepository.saveAndFlush(bankAccount);
-
-        // Get all the bankAccountList where meanOperationDuration is less than
-        defaultBankAccountFiltering(
-            "meanOperationDuration.lessThan=" + UPDATED_MEAN_OPERATION_DURATION,
-            "meanOperationDuration.lessThan=" + DEFAULT_MEAN_OPERATION_DURATION
-        );
-    }
-
-    @Test
-    @Transactional
-    void getAllBankAccountsByMeanOperationDurationIsGreaterThanSomething() throws Exception {
-        // Initialize the database
-        insertedBankAccount = bankAccountRepository.saveAndFlush(bankAccount);
-
-        // Get all the bankAccountList where meanOperationDuration is greater than
-        defaultBankAccountFiltering(
-            "meanOperationDuration.greaterThan=" + SMALLER_MEAN_OPERATION_DURATION,
-            "meanOperationDuration.greaterThan=" + DEFAULT_MEAN_OPERATION_DURATION
-        );
-    }
-
-    @Test
-    @Transactional
-    void getAllBankAccountsByBalanceIsEqualToSomething() throws Exception {
-        // Initialize the database
-        insertedBankAccount = bankAccountRepository.saveAndFlush(bankAccount);
-
-        // Get all the bankAccountList where balance equals to
-        defaultBankAccountFiltering("balance.equals=" + DEFAULT_BALANCE, "balance.equals=" + UPDATED_BALANCE);
-    }
-
-    @Test
-    @Transactional
-    void getAllBankAccountsByBalanceIsInShouldWork() throws Exception {
-        // Initialize the database
-        insertedBankAccount = bankAccountRepository.saveAndFlush(bankAccount);
-
-        // Get all the bankAccountList where balance in
-        defaultBankAccountFiltering("balance.in=" + DEFAULT_BALANCE + "," + UPDATED_BALANCE, "balance.in=" + UPDATED_BALANCE);
-    }
-
-    @Test
-    @Transactional
-    void getAllBankAccountsByBalanceIsNullOrNotNull() throws Exception {
-        // Initialize the database
-        insertedBankAccount = bankAccountRepository.saveAndFlush(bankAccount);
-
-        // Get all the bankAccountList where balance is not null
-        defaultBankAccountFiltering("balance.specified=true", "balance.specified=false");
-    }
-
-    @Test
-    @Transactional
-    void getAllBankAccountsByBalanceIsGreaterThanOrEqualToSomething() throws Exception {
-        // Initialize the database
-        insertedBankAccount = bankAccountRepository.saveAndFlush(bankAccount);
-
-        // Get all the bankAccountList where balance is greater than or equal to
-        defaultBankAccountFiltering("balance.greaterThanOrEqual=" + DEFAULT_BALANCE, "balance.greaterThanOrEqual=" + UPDATED_BALANCE);
-    }
-
-    @Test
-    @Transactional
-    void getAllBankAccountsByBalanceIsLessThanOrEqualToSomething() throws Exception {
-        // Initialize the database
-        insertedBankAccount = bankAccountRepository.saveAndFlush(bankAccount);
-
-        // Get all the bankAccountList where balance is less than or equal to
-        defaultBankAccountFiltering("balance.lessThanOrEqual=" + DEFAULT_BALANCE, "balance.lessThanOrEqual=" + SMALLER_BALANCE);
-    }
-
-    @Test
-    @Transactional
-    void getAllBankAccountsByBalanceIsLessThanSomething() throws Exception {
-        // Initialize the database
-        insertedBankAccount = bankAccountRepository.saveAndFlush(bankAccount);
-
-        // Get all the bankAccountList where balance is less than
-        defaultBankAccountFiltering("balance.lessThan=" + UPDATED_BALANCE, "balance.lessThan=" + DEFAULT_BALANCE);
-    }
-
-    @Test
-    @Transactional
-    void getAllBankAccountsByBalanceIsGreaterThanSomething() throws Exception {
-        // Initialize the database
-        insertedBankAccount = bankAccountRepository.saveAndFlush(bankAccount);
-
-        // Get all the bankAccountList where balance is greater than
-        defaultBankAccountFiltering("balance.greaterThan=" + SMALLER_BALANCE, "balance.greaterThan=" + DEFAULT_BALANCE);
-    }
-
-    @Test
-    @Transactional
-    void getAllBankAccountsByOpeningDayIsEqualToSomething() throws Exception {
-        // Initialize the database
-        insertedBankAccount = bankAccountRepository.saveAndFlush(bankAccount);
-
-        // Get all the bankAccountList where openingDay equals to
-        defaultBankAccountFiltering("openingDay.equals=" + DEFAULT_OPENING_DAY, "openingDay.equals=" + UPDATED_OPENING_DAY);
-    }
-
-    @Test
-    @Transactional
-    void getAllBankAccountsByOpeningDayIsInShouldWork() throws Exception {
-        // Initialize the database
-        insertedBankAccount = bankAccountRepository.saveAndFlush(bankAccount);
-
-        // Get all the bankAccountList where openingDay in
-        defaultBankAccountFiltering(
-            "openingDay.in=" + DEFAULT_OPENING_DAY + "," + UPDATED_OPENING_DAY,
-            "openingDay.in=" + UPDATED_OPENING_DAY
-        );
-    }
-
-    @Test
-    @Transactional
-    void getAllBankAccountsByOpeningDayIsNullOrNotNull() throws Exception {
-        // Initialize the database
-        insertedBankAccount = bankAccountRepository.saveAndFlush(bankAccount);
-
-        // Get all the bankAccountList where openingDay is not null
-        defaultBankAccountFiltering("openingDay.specified=true", "openingDay.specified=false");
-    }
-
-    @Test
-    @Transactional
-    void getAllBankAccountsByOpeningDayIsGreaterThanOrEqualToSomething() throws Exception {
-        // Initialize the database
-        insertedBankAccount = bankAccountRepository.saveAndFlush(bankAccount);
-
-        // Get all the bankAccountList where openingDay is greater than or equal to
-        defaultBankAccountFiltering(
-            "openingDay.greaterThanOrEqual=" + DEFAULT_OPENING_DAY,
-            "openingDay.greaterThanOrEqual=" + UPDATED_OPENING_DAY
-        );
-    }
-
-    @Test
-    @Transactional
-    void getAllBankAccountsByOpeningDayIsLessThanOrEqualToSomething() throws Exception {
-        // Initialize the database
-        insertedBankAccount = bankAccountRepository.saveAndFlush(bankAccount);
-
-        // Get all the bankAccountList where openingDay is less than or equal to
-        defaultBankAccountFiltering(
-            "openingDay.lessThanOrEqual=" + DEFAULT_OPENING_DAY,
-            "openingDay.lessThanOrEqual=" + SMALLER_OPENING_DAY
-        );
-    }
-
-    @Test
-    @Transactional
-    void getAllBankAccountsByOpeningDayIsLessThanSomething() throws Exception {
-        // Initialize the database
-        insertedBankAccount = bankAccountRepository.saveAndFlush(bankAccount);
-
-        // Get all the bankAccountList where openingDay is less than
-        defaultBankAccountFiltering("openingDay.lessThan=" + UPDATED_OPENING_DAY, "openingDay.lessThan=" + DEFAULT_OPENING_DAY);
-    }
-
-    @Test
-    @Transactional
-    void getAllBankAccountsByOpeningDayIsGreaterThanSomething() throws Exception {
-        // Initialize the database
-        insertedBankAccount = bankAccountRepository.saveAndFlush(bankAccount);
-
-        // Get all the bankAccountList where openingDay is greater than
-        defaultBankAccountFiltering("openingDay.greaterThan=" + SMALLER_OPENING_DAY, "openingDay.greaterThan=" + DEFAULT_OPENING_DAY);
-    }
-
-    @Test
-    @Transactional
-    void getAllBankAccountsByLastOperationDateIsEqualToSomething() throws Exception {
-        // Initialize the database
-        insertedBankAccount = bankAccountRepository.saveAndFlush(bankAccount);
-
-        // Get all the bankAccountList where lastOperationDate equals to
-        defaultBankAccountFiltering(
-            "lastOperationDate.equals=" + DEFAULT_LAST_OPERATION_DATE,
-            "lastOperationDate.equals=" + UPDATED_LAST_OPERATION_DATE
-        );
-    }
-
-    @Test
-    @Transactional
-    void getAllBankAccountsByLastOperationDateIsInShouldWork() throws Exception {
-        // Initialize the database
-        insertedBankAccount = bankAccountRepository.saveAndFlush(bankAccount);
-
-        // Get all the bankAccountList where lastOperationDate in
-        defaultBankAccountFiltering(
-            "lastOperationDate.in=" + DEFAULT_LAST_OPERATION_DATE + "," + UPDATED_LAST_OPERATION_DATE,
-            "lastOperationDate.in=" + UPDATED_LAST_OPERATION_DATE
-        );
-    }
-
-    @Test
-    @Transactional
-    void getAllBankAccountsByLastOperationDateIsNullOrNotNull() throws Exception {
-        // Initialize the database
-        insertedBankAccount = bankAccountRepository.saveAndFlush(bankAccount);
-
-        // Get all the bankAccountList where lastOperationDate is not null
-        defaultBankAccountFiltering("lastOperationDate.specified=true", "lastOperationDate.specified=false");
-    }
-
-    @Test
-    @Transactional
-    void getAllBankAccountsByActiveIsEqualToSomething() throws Exception {
-        // Initialize the database
-        insertedBankAccount = bankAccountRepository.saveAndFlush(bankAccount);
-
-        // Get all the bankAccountList where active equals to
-        defaultBankAccountFiltering("active.equals=" + DEFAULT_ACTIVE, "active.equals=" + UPDATED_ACTIVE);
-    }
-
-    @Test
-    @Transactional
-    void getAllBankAccountsByActiveIsInShouldWork() throws Exception {
-        // Initialize the database
-        insertedBankAccount = bankAccountRepository.saveAndFlush(bankAccount);
-
-        // Get all the bankAccountList where active in
-        defaultBankAccountFiltering("active.in=" + DEFAULT_ACTIVE + "," + UPDATED_ACTIVE, "active.in=" + UPDATED_ACTIVE);
-    }
-
-    @Test
-    @Transactional
-    void getAllBankAccountsByActiveIsNullOrNotNull() throws Exception {
-        // Initialize the database
-        insertedBankAccount = bankAccountRepository.saveAndFlush(bankAccount);
-
-        // Get all the bankAccountList where active is not null
-        defaultBankAccountFiltering("active.specified=true", "active.specified=false");
-    }
-
-    @Test
-    @Transactional
-    void getAllBankAccountsByAccountTypeIsEqualToSomething() throws Exception {
-        // Initialize the database
-        insertedBankAccount = bankAccountRepository.saveAndFlush(bankAccount);
-
-        // Get all the bankAccountList where accountType equals to
-        defaultBankAccountFiltering("accountType.equals=" + DEFAULT_ACCOUNT_TYPE, "accountType.equals=" + UPDATED_ACCOUNT_TYPE);
-    }
-
-    @Test
-    @Transactional
-    void getAllBankAccountsByAccountTypeIsInShouldWork() throws Exception {
-        // Initialize the database
-        insertedBankAccount = bankAccountRepository.saveAndFlush(bankAccount);
-
-        // Get all the bankAccountList where accountType in
-        defaultBankAccountFiltering(
-            "accountType.in=" + DEFAULT_ACCOUNT_TYPE + "," + UPDATED_ACCOUNT_TYPE,
-            "accountType.in=" + UPDATED_ACCOUNT_TYPE
-        );
-    }
-
-    @Test
-    @Transactional
-    void getAllBankAccountsByAccountTypeIsNullOrNotNull() throws Exception {
-        // Initialize the database
-        insertedBankAccount = bankAccountRepository.saveAndFlush(bankAccount);
-
-        // Get all the bankAccountList where accountType is not null
-        defaultBankAccountFiltering("accountType.specified=true", "accountType.specified=false");
+        defaultBankAccountShouldBeFound(filter, shouldBeFound);
+        defaultBankAccountShouldNotBeFound(filter, shouldNotBeFound);
     }
 
     @Test
@@ -1000,43 +563,40 @@ class BankAccountResourceIT {
         bankAccountRepository.saveAndFlush(bankAccount);
         Long userId = user.getId();
         // Get all the bankAccountList where user equals to userId
-        defaultBankAccountShouldBeFound("userId.equals=" + userId);
+        defaultBankAccountShouldBeFound("userId.equals", userId);
 
         // Get all the bankAccountList where user equals to (userId + 1)
-        defaultBankAccountShouldNotBeFound("userId.equals=" + (userId + 1));
-    }
-
-    private void defaultBankAccountFiltering(String shouldBeFound, String shouldNotBeFound) throws Exception {
-        defaultBankAccountShouldBeFound(shouldBeFound);
-        defaultBankAccountShouldNotBeFound(shouldNotBeFound);
+        defaultBankAccountShouldNotBeFound("userId.equals", userId + 1);
     }
 
     /**
      * Executes the search, and checks that the default entity is returned.
      */
-    private void defaultBankAccountShouldBeFound(String filter) throws Exception {
+    private void defaultBankAccountShouldBeFound(String filter, Object... values) throws Exception {
         restBankAccountMockMvc
-            .perform(get(ENTITY_API_URL + "?sort=id,desc&" + filter))
+            .perform(get(ENTITY_API_URL + "?sort=id,desc").param(filter, filterValues(values)))
             .andExpect(status().isOk())
             .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
             .andExpect(jsonPath("$.[*].id").value(hasItem(bankAccount.getId().intValue())))
             .andExpect(jsonPath("$.[*].name").value(hasItem(DEFAULT_NAME)))
             .andExpect(jsonPath("$.[*].bankNumber").value(hasItem(DEFAULT_BANK_NUMBER)))
-            .andExpect(jsonPath("$.[*].agencyNumber").value(hasItem(DEFAULT_AGENCY_NUMBER.intValue())))
-            .andExpect(jsonPath("$.[*].lastOperationDuration").value(hasItem(DEFAULT_LAST_OPERATION_DURATION.doubleValue())))
-            .andExpect(jsonPath("$.[*].meanOperationDuration").value(hasItem(DEFAULT_MEAN_OPERATION_DURATION)))
+            .andExpect(jsonPath("$.[*].agencyNumber").value(hasItem(sameNumber(BigDecimal.valueOf(DEFAULT_AGENCY_NUMBER)))))
+            .andExpect(jsonPath("$.[*].lastOperationDuration").value(hasItem(Double.valueOf(DEFAULT_LAST_OPERATION_DURATION.toString()))))
+            .andExpect(
+                jsonPath("$.[*].meanOperationDuration").value(hasItem(sameNumber(BigDecimal.valueOf(DEFAULT_MEAN_OPERATION_DURATION))))
+            )
             .andExpect(jsonPath("$.[*].balance").value(hasItem(sameNumber(DEFAULT_BALANCE))))
             .andExpect(jsonPath("$.[*].openingDay").value(hasItem(DEFAULT_OPENING_DAY.toString())))
             .andExpect(jsonPath("$.[*].lastOperationDate").value(hasItem(DEFAULT_LAST_OPERATION_DATE.toString())))
             .andExpect(jsonPath("$.[*].active").value(hasItem(DEFAULT_ACTIVE)))
             .andExpect(jsonPath("$.[*].accountType").value(hasItem(DEFAULT_ACCOUNT_TYPE.toString())))
-            .andExpect(jsonPath("$.[*].attachmentContentType").value(hasItem(DEFAULT_ATTACHMENT_CONTENT_TYPE)))
             .andExpect(jsonPath("$.[*].attachment").value(hasItem(Base64.getEncoder().encodeToString(DEFAULT_ATTACHMENT))))
+            .andExpect(jsonPath("$.[*].attachmentContentType").value(hasItem(DEFAULT_ATTACHMENT_CONTENT_TYPE)))
             .andExpect(jsonPath("$.[*].description").value(hasItem(DEFAULT_DESCRIPTION)));
 
         // Check, that the count call also returns 1
         restBankAccountMockMvc
-            .perform(get(ENTITY_API_URL + "/count?sort=id,desc&" + filter))
+            .perform(get(ENTITY_API_URL + "/count?sort=id,desc").param(filter, filterValues(values)))
             .andExpect(status().isOk())
             .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
             .andExpect(content().string("1"));
@@ -1045,9 +605,9 @@ class BankAccountResourceIT {
     /**
      * Executes the search, and checks that the default entity is not returned.
      */
-    private void defaultBankAccountShouldNotBeFound(String filter) throws Exception {
+    private void defaultBankAccountShouldNotBeFound(String filter, Object... values) throws Exception {
         restBankAccountMockMvc
-            .perform(get(ENTITY_API_URL + "?sort=id,desc&" + filter))
+            .perform(get(ENTITY_API_URL + "?sort=id,desc").param(filter, filterValues(values)))
             .andExpect(status().isOk())
             .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
             .andExpect(jsonPath("$").isArray())
@@ -1055,10 +615,17 @@ class BankAccountResourceIT {
 
         // Check, that the count call also returns 0
         restBankAccountMockMvc
-            .perform(get(ENTITY_API_URL + "/count?sort=id,desc&" + filter))
+            .perform(get(ENTITY_API_URL + "/count?sort=id,desc").param(filter, filterValues(values)))
             .andExpect(status().isOk())
             .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
             .andExpect(content().string("0"));
+    }
+
+    /**
+     * The values of a filter as request parameters, a value of the "in" filter in a parameter of its own.
+     */
+    private static String[] filterValues(Object... values) {
+        return Stream.of(values).map(String::valueOf).toArray(String[]::new);
     }
 
     @Test
@@ -1140,7 +707,7 @@ class BankAccountResourceIT {
         // Create the BankAccount
         BankAccountDTO bankAccountDTO = bankAccountMapper.toDto(bankAccount);
 
-        // If url ID doesn't match entity ID, it will throw BadRequestAlertException
+        // If URL ID doesn't match entity ID, it will throw BadRequestAlertException
         restBankAccountMockMvc
             .perform(
                 put(ENTITY_API_URL_ID, longCount.incrementAndGet())
@@ -1162,7 +729,7 @@ class BankAccountResourceIT {
         // Create the BankAccount
         BankAccountDTO bankAccountDTO = bankAccountMapper.toDto(bankAccount);
 
-        // If url ID doesn't match entity ID, it will throw BadRequestAlertException
+        // If URL ID doesn't match entity ID, it will throw BadRequestAlertException
         restBankAccountMockMvc
             .perform(put(ENTITY_API_URL).contentType(MediaType.APPLICATION_JSON).content(om.writeValueAsBytes(bankAccountDTO)))
             .andExpect(status().isMethodNotAllowed());
@@ -1192,14 +759,13 @@ class BankAccountResourceIT {
             .active(UPDATED_ACTIVE)
             .accountType(UPDATED_ACCOUNT_TYPE)
             .attachment(UPDATED_ATTACHMENT)
-            .attachmentContentType(UPDATED_ATTACHMENT_CONTENT_TYPE)
-            .description(UPDATED_DESCRIPTION);
+            .attachmentContentType(UPDATED_ATTACHMENT_CONTENT_TYPE);
 
         restBankAccountMockMvc
             .perform(
                 patch(ENTITY_API_URL_ID, partialUpdatedBankAccount.getId())
                     .contentType("application/merge-patch+json")
-                    .content(om.writeValueAsBytes(partialUpdatedBankAccount))
+                    .content(convertObjectToPartialUpdateBody(om, partialUpdatedBankAccount))
             )
             .andExpect(status().isOk());
 
@@ -1243,7 +809,7 @@ class BankAccountResourceIT {
             .perform(
                 patch(ENTITY_API_URL_ID, partialUpdatedBankAccount.getId())
                     .contentType("application/merge-patch+json")
-                    .content(om.writeValueAsBytes(partialUpdatedBankAccount))
+                    .content(convertObjectToPartialUpdateBody(om, partialUpdatedBankAccount))
             )
             .andExpect(status().isOk());
 
@@ -1284,7 +850,7 @@ class BankAccountResourceIT {
         // Create the BankAccount
         BankAccountDTO bankAccountDTO = bankAccountMapper.toDto(bankAccount);
 
-        // If url ID doesn't match entity ID, it will throw BadRequestAlertException
+        // If URL ID doesn't match entity ID, it will throw BadRequestAlertException
         restBankAccountMockMvc
             .perform(
                 patch(ENTITY_API_URL_ID, longCount.incrementAndGet())
@@ -1306,7 +872,7 @@ class BankAccountResourceIT {
         // Create the BankAccount
         BankAccountDTO bankAccountDTO = bankAccountMapper.toDto(bankAccount);
 
-        // If url ID doesn't match entity ID, it will throw BadRequestAlertException
+        // If URL ID doesn't match entity ID, it will throw BadRequestAlertException
         restBankAccountMockMvc
             .perform(patch(ENTITY_API_URL).contentType("application/merge-patch+json").content(om.writeValueAsBytes(bankAccountDTO)))
             .andExpect(status().isMethodNotAllowed());

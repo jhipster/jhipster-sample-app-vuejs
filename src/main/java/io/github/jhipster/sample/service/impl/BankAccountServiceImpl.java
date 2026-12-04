@@ -23,9 +23,9 @@ public class BankAccountServiceImpl implements BankAccountService {
 
     private static final Logger LOG = LoggerFactory.getLogger(BankAccountServiceImpl.class);
 
-    private final BankAccountRepository bankAccountRepository;
+    protected final BankAccountRepository bankAccountRepository;
 
-    private final BankAccountMapper bankAccountMapper;
+    protected final BankAccountMapper bankAccountMapper;
 
     public BankAccountServiceImpl(BankAccountRepository bankAccountRepository, BankAccountMapper bankAccountMapper) {
         this.bankAccountRepository = bankAccountRepository;
@@ -46,21 +46,6 @@ public class BankAccountServiceImpl implements BankAccountService {
         BankAccount bankAccount = bankAccountMapper.toEntity(bankAccountDTO);
         bankAccount = bankAccountRepository.save(bankAccount);
         return bankAccountMapper.toDto(bankAccount);
-    }
-
-    @Override
-    public Optional<BankAccountDTO> partialUpdate(BankAccountDTO bankAccountDTO) {
-        LOG.debug("Request to partially update BankAccount : {}", bankAccountDTO);
-
-        return bankAccountRepository
-            .findById(bankAccountDTO.getId())
-            .map(existingBankAccount -> {
-                bankAccountMapper.partialUpdate(existingBankAccount, bankAccountDTO);
-
-                return existingBankAccount;
-            })
-            .map(bankAccountRepository::save)
-            .map(bankAccountMapper::toDto);
     }
 
     public List<BankAccountDTO> findAllWithEagerRelationships() {

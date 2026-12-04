@@ -1,86 +1,44 @@
-import axios from 'axios';
+import { type InjectionKey } from 'vue';
 
-import { type IOperation } from '@/shared/model/test-root/operation.model';
-import buildPaginationQueryOpts from '@/shared/sort/sorts';
+import axios, { type AxiosResponse } from 'axios';
+
+import { type RequestOptions } from '@/composables';
+import { entityUrl } from '@/shared/jhipster/entity-url';
+import buildPaginationQueryOpts, { type PaginationQuery } from '@/utils/sorts';
+
+import { type IOperation } from './operation.model';
 
 const baseApiUrl = 'api/operations';
 
 export default class OperationService {
-  find(id: number): Promise<IOperation> {
-    return new Promise<IOperation>((resolve, reject) => {
-      axios
-        .get(`${baseApiUrl}/${id}`)
-        .then(res => {
-          resolve(res.data);
-        })
-        .catch(err => {
-          reject(err);
-        });
-    });
+  async find(id: string | number, { signal }: RequestOptions = {}): Promise<IOperation> {
+    const res = await axios.get(entityUrl(baseApiUrl, id), { signal });
+    return res.data;
   }
 
-  retrieve(paginationQuery?: any): Promise<any> {
-    return new Promise<any>((resolve, reject) => {
-      axios
-        .get(`${baseApiUrl}?${buildPaginationQueryOpts(paginationQuery)}`)
-        .then(res => {
-          resolve(res);
-        })
-        .catch(err => {
-          reject(err);
-        });
-    });
+  retrieve({ signal, ...paginationQuery }: PaginationQuery & RequestOptions = {}): Promise<AxiosResponse<IOperation[]>> {
+    const query = buildPaginationQueryOpts(paginationQuery);
+    return axios.get(query ? `${baseApiUrl}?${query}` : baseApiUrl, { signal });
   }
 
-  delete(id: number): Promise<any> {
-    return new Promise<any>((resolve, reject) => {
-      axios
-        .delete(`${baseApiUrl}/${id}`)
-        .then(res => {
-          resolve(res);
-        })
-        .catch(err => {
-          reject(err);
-        });
-    });
+  delete(id: number): Promise<AxiosResponse<void>> {
+    return axios.delete(entityUrl(baseApiUrl, id));
   }
 
-  create(entity: IOperation): Promise<IOperation> {
-    return new Promise<IOperation>((resolve, reject) => {
-      axios
-        .post(baseApiUrl, entity)
-        .then(res => {
-          resolve(res.data);
-        })
-        .catch(err => {
-          reject(err);
-        });
-    });
+  async create(entity: IOperation): Promise<IOperation> {
+    const res = await axios.post(baseApiUrl, entity);
+    return res.data;
   }
 
-  update(entity: IOperation): Promise<IOperation> {
-    return new Promise<IOperation>((resolve, reject) => {
-      axios
-        .put(`${baseApiUrl}/${entity.id}`, entity)
-        .then(res => {
-          resolve(res.data);
-        })
-        .catch(err => {
-          reject(err);
-        });
-    });
+  async update(entity: IOperation): Promise<IOperation> {
+    const res = await axios.put(entityUrl(baseApiUrl, entity.id!), entity);
+    return res.data;
   }
 
-  partialUpdate(entity: IOperation): Promise<IOperation> {
-    return new Promise<IOperation>((resolve, reject) => {
-      axios
-        .patch(`${baseApiUrl}/${entity.id}`, entity)
-        .then(res => {
-          resolve(res.data);
-        })
-        .catch(err => {
-          reject(err);
-        });
-    });
+  async partialUpdate(entity: IOperation): Promise<IOperation> {
+    const res = await axios.patch(entityUrl(baseApiUrl, entity.id!), entity);
+    return res.data;
   }
 }
+
+export const operationServiceKey: InjectionKey<() => OperationService> = Symbol.for('jhipster:operationService');

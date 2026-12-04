@@ -12,10 +12,7 @@
 
         <div class="alert alert-success" v-if="success">
           <span v-html="t$('reset.finish.messages.success')"></span>
-          <a class="alert-link" @click="showLogin()">{{ t$('global.messages.info.authenticated.link') }}</a>
-        </div>
-        <div class="alert alert-danger" v-if="doNotMatch">
-          <p>{{ t$('global.messages.error.dontmatch') }}</p>
+          <router-link class="alert-link" to="/login">{{ t$('global.messages.info.authenticated.link') }}</router-link>
         </div>
 
         <div class="alert alert-warning" v-if="!success && !keyMissing">
@@ -25,18 +22,20 @@
         <div v-if="!keyMissing">
           <form v-if="!success" name="form" @submit.prevent="finishReset()">
             <div class="mb-3">
-              <label class="form-control-label" for="newPassword">{{ t$("global.form['newpassword.label']") }}</label>
+              <label class="form-label" for="newPassword">{{ t$("global.form['newpassword.label']") }}</label>
               <input
                 type="password"
                 class="form-control"
                 id="newPassword"
                 name="newPassword"
                 :placeholder="t$('global.form[\'newpassword.placeholder\']')"
-                :class="{ 'is-valid': !v$.resetAccount.newPassword.$invalid, 'is-invalid': v$.resetAccount.newPassword.$invalid }"
+                :class="{
+                  'is-valid': v$.resetAccount.newPassword.$dirty && !v$.resetAccount.newPassword.$invalid,
+                  'is-invalid': v$.resetAccount.newPassword.$dirty && v$.resetAccount.newPassword.$invalid,
+                  'is-touched': v$.resetAccount.newPassword.$dirty,
+                }"
+                @blur="v$.resetAccount.newPassword.$touch()"
                 v-model="v$.resetAccount.newPassword.$model"
-                minlength="4"
-                maxlength="50"
-                required
                 data-cy="resetPassword"
               />
               <div v-if="v$.resetAccount.newPassword.$anyDirty && v$.resetAccount.newPassword.$invalid">
@@ -52,18 +51,20 @@
               </div>
             </div>
             <div class="mb-3">
-              <label class="form-control-label" for="confirmPassword">{{ t$("global.form['confirmpassword.label']") }}</label>
+              <label class="form-label" for="confirmPassword">{{ t$("global.form['confirmpassword.label']") }}</label>
               <input
                 type="password"
                 class="form-control"
                 id="confirmPassword"
                 name="confirmPassword"
-                :class="{ 'is-valid': !v$.resetAccount.confirmPassword.$invalid, 'is-invalid': v$.resetAccount.confirmPassword.$invalid }"
+                :class="{
+                  'is-valid': v$.resetAccount.confirmPassword.$dirty && !v$.resetAccount.confirmPassword.$invalid,
+                  'is-invalid': v$.resetAccount.confirmPassword.$dirty && v$.resetAccount.confirmPassword.$invalid,
+                  'is-touched': v$.resetAccount.confirmPassword.$dirty,
+                }"
+                @blur="v$.resetAccount.confirmPassword.$touch()"
                 :placeholder="t$('global.form[\'confirmpassword.placeholder\']')"
                 v-model="v$.resetAccount.confirmPassword.$model"
-                minlength="4"
-                maxlength="50"
-                required
                 data-cy="confirmResetPassword"
               />
               <div v-if="v$.resetAccount.confirmPassword.$anyDirty && v$.resetAccount.confirmPassword.$invalid">
@@ -72,7 +73,7 @@
                 }}</small>
               </div>
             </div>
-            <button type="submit" :disabled="v$.resetAccount.$invalid" class="btn btn-primary" data-cy="submit">
+            <button type="submit" class="btn btn-primary" data-cy="submit">
               {{ t$('password.form.button') }}
             </button>
           </form>
@@ -82,4 +83,64 @@
   </div>
 </template>
 
-<script lang="ts" src="./reset-password-finish.component.ts"></script>
+<script setup lang="ts">
+import { computed, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { useRoute } from 'vue-router';
+
+import { useVuelidate } from '@vuelidate/core';
+import { sameAs } from '@vuelidate/validators';
+import axios from 'axios';
+
+import { passwordValidations } from '@/account/account-validations';
+
+defineOptions({ name: 'ResetPasswordFinish' });
+
+const route = useRoute();
+const { t: t$ } = useI18n();
+
+const success = ref<string | null>(null);
+const error = ref<string | null>(null);
+const key = ref(route?.query?.key ?? null);
+const keyMissing = ref(!key.value);
+const resetAccount = ref<{ newPassword: string | null; confirmPassword: string | null }>({
+  newPassword: null,
+  confirmPassword: null,
+});
+
+const rules = computed(() => ({
+  resetAccount: {
+    newPassword: passwordValidations,
+    confirmPassword: {
+      sameAsPassword: sameAs(resetAccount.value.newPassword),
+    },
+  },
+}));
+const v$ = useVuelidate(rules, { resetAccount });
+
+const finishReset = () => {
+  if (v$.value.$invalid) {
+    // The fields are marked and their errors shown, nothing is sent.
+    v$.value.$touch();
+    return;
+  }
+  success.value = null;
+  error.value = null;
+  return axios
+    .post('api/account/reset-password/finish', { key: key.value, newPassword: resetAccount.value.newPassword })
+    .then(() => {
+      success.value = 'OK';
+    })
+    .catch(() => {
+      success.value = null;
+      error.value = 'ERROR';
+    });
+};
+
+defineExpose({
+  error,
+  success,
+  resetAccount,
+  finishReset,
+});
+</script>

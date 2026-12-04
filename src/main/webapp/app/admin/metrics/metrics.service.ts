@@ -1,11 +1,15 @@
-import axios, { type AxiosPromise } from 'axios';
+import { type InjectionKey } from 'vue';
+
+import axios from 'axios';
+
+import { metricsEndpoints, toMetrics } from '@/shared/jhipster/metrics';
+import { type MetricsSection } from '@/shared/jhipster/metrics.model';
 
 export default class MetricsService {
-  getMetrics(): AxiosPromise<any> {
-    return axios.get('management/jhimetrics');
-  }
-
-  retrieveThreadDump(): AxiosPromise<any> {
-    return axios.get('management/threaddump');
+  async getMetrics(): Promise<MetricsSection[]> {
+    const responses = await Promise.all(metricsEndpoints.map(endpoint => axios.get(endpoint)));
+    return toMetrics(responses.map(({ data }) => data));
   }
 }
+
+export const metricsServiceKey: InjectionKey<MetricsService> = Symbol.for('jhipster:metricsService');

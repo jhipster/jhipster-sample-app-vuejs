@@ -1,29 +1,45 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { type Mock, beforeEach, describe, expect, it, vi } from 'vitest';
+import { type Router, createMemoryHistory, createRouter } from 'vue-router';
 
-import { type MountingOptions, shallowMount } from '@vue/test-utils';
+import { type MountingOptions, flushPromises, shallowMount } from '@vue/test-utils';
+import axios from 'axios';
+import { createBootstrap } from 'bootstrap-vue-next';
 
-import AlertService from '@/shared/alert/alert.service';
+import JhiSortHeader from '@/components/jhi-sort-header.vue';
+import AlertService, { alertServiceKey } from '@/shared/alert/alert.service';
+import { bButtonStub, bModalStub, routerLinkStub, triggerAll } from '@/testing/stubs';
 
+import { type ILabel } from './label.model';
+import { labelServiceKey } from './label.service';
 import Label from './label.vue';
 
-type LabelComponentType = InstanceType<typeof Label>;
-
-const bModalStub = {
-  render: () => {},
-  methods: {
-    hide: () => {},
-    show: () => {},
+const labelSample: ILabel = {
+  ...{
+    id: 11722,
+    labelName: 'gloomy unless sew',
   },
+  id: 4199,
 };
+const operationOption = { id: 13822 };
+const labelSampleWithRelationships = {
+  ...labelSample,
+  operations: [operationOption, { id: 5986 }],
+};
+
+type LabelComponentType = InstanceType<typeof Label>;
 
 describe('Component Tests', () => {
   let alertService: AlertService;
 
   describe('Label Management Component', () => {
-    let labelServiceStub: any;
-    let mountOptions: MountingOptions<LabelComponentType>['global'];
+    let labelServiceStub: Record<string, Mock>;
+    let mountOptions: NonNullable<MountingOptions<LabelComponentType>['global']>;
+    let router: Router;
 
-    beforeEach(() => {
+    beforeEach(async () => {
+      router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/', component: { render: () => null } }] });
+      await router.push('/');
+
       labelServiceStub = {
         retrieve: vi.fn(),
         delete: vi.fn(),
@@ -31,29 +47,26 @@ describe('Component Tests', () => {
       labelServiceStub.retrieve.mockResolvedValue({ headers: {} });
 
       alertService = new AlertService({
-        i18n: { t: vi.fn() } as any,
+        i18n: { t: vi.fn() },
         toast: {
           create: vi.fn(),
-        } as any,
+        },
       });
 
       mountOptions = {
         stubs: {
           jhiItemCount: true,
           bPagination: true,
-          bModal: bModalStub as any,
+          bModal: bModalStub,
           'font-awesome-icon': true,
-          'b-badge': true,
-          'jhi-sort-indicator': true,
-          'b-button': true,
-          'router-link': true,
+          'jhi-sort-header': JhiSortHeader,
+          'b-button': bButtonStub,
+          'router-link': routerLinkStub,
         },
-        directives: {
-          'b-modal': {},
-        },
+        plugins: [router],
         provide: {
-          alertService,
-          labelService: () => labelServiceStub,
+          [alertServiceKey as symbol]: alertService,
+          [labelServiceKey as symbol]: () => labelServiceStub,
         },
       };
     });
@@ -61,16 +74,16 @@ describe('Component Tests', () => {
     describe('Mount', () => {
       it('Should call load all on init', async () => {
         // GIVEN
-        labelServiceStub.retrieve.mockResolvedValue({ headers: {}, data: [{ id: 123 }] });
+        labelServiceStub.retrieve.mockResolvedValue({ headers: {}, data: [labelSampleWithRelationships] });
 
         // WHEN
         const wrapper = shallowMount(Label, { global: mountOptions });
         const comp = wrapper.vm;
-        await comp.$nextTick();
+        await flushPromises();
 
         // THEN
         expect(labelServiceStub.retrieve).toHaveBeenCalledOnce();
-        expect(comp.labels[0]).toEqual(expect.objectContaining({ id: 123 }));
+        expect(comp.labels[0]).toEqual(expect.objectContaining({ id: 4199 }));
       });
 
       it('should calculate the sort attribute for an id', async () => {
@@ -84,6 +97,19 @@ describe('Component Tests', () => {
           sort: ['id,asc'],
         });
       });
+
+      it('should change the page from the pagination', async () => {
+        // GIVEN
+        const wrapper = shallowMount(Label, { global: mountOptions });
+        await flushPromises();
+
+        // WHEN
+        wrapper.findComponent({ name: 'b-pagination' }).vm.$emit('update:modelValue', 2);
+        await flushPromises();
+
+        // THEN
+        expect(wrapper.vm.page).toBe(2);
+      });
     });
     describe('Handles', () => {
       let comp: LabelComponentType;
@@ -96,61 +122,12 @@ describe('Component Tests', () => {
         labelServiceStub.retrieve.mockResolvedValue({ headers: {}, data: [] });
       });
 
-      it('should load a page', async () => {
-        // GIVEN
-        labelServiceStub.retrieve.mockResolvedValue({ headers: {}, data: [{ id: 123 }] });
-
-        // WHEN
-        comp.page = 2;
-        await comp.$nextTick();
-
-        // THEN
-        expect(labelServiceStub.retrieve).toHaveBeenCalled();
-        expect(comp.labels[0]).toEqual(expect.objectContaining({ id: 123 }));
-      });
-
-      it('should not load a page if the page is the same as the previous page', () => {
-        // WHEN
-        comp.page = 1;
-
-        // THEN
-        expect(labelServiceStub.retrieve).not.toHaveBeenCalled();
-      });
-
-      it('should re-initialize the page', async () => {
-        // GIVEN
-        comp.page = 2;
-        await comp.$nextTick();
-        labelServiceStub.retrieve.mockReset();
-        labelServiceStub.retrieve.mockResolvedValue({ headers: {}, data: [{ id: 123 }] });
-
-        // WHEN
-        comp.clear();
-        await comp.$nextTick();
-
-        // THEN
-        expect(comp.page).toEqual(1);
-        expect(labelServiceStub.retrieve).toHaveBeenCalledTimes(1);
-        expect(comp.labels[0]).toEqual(expect.objectContaining({ id: 123 }));
-      });
-
-      it('should calculate the sort attribute for a non-id attribute', async () => {
-        // WHEN
-        comp.propOrder = 'name';
-        await comp.$nextTick();
-
-        // THEN
-        expect(labelServiceStub.retrieve.mock.lastCall?.[0]).toMatchObject({
-          sort: ['name,asc', 'id'],
-        });
-      });
-
       it('Should call delete service on confirmDelete', async () => {
         // GIVEN
         labelServiceStub.delete.mockResolvedValue({});
 
         // WHEN
-        comp.prepareRemove({ id: 123 });
+        comp.prepareRemove({ id: 4199 });
 
         comp.removeLabel();
         await comp.$nextTick(); // clear components
@@ -161,6 +138,76 @@ describe('Component Tests', () => {
         // THEN
         await comp.$nextTick(); // handle component clear watch
         expect(labelServiceStub.retrieve).toHaveBeenCalledTimes(1);
+      });
+    });
+
+    describe('Sort headers', () => {
+      it('Should sort by a column from the button of its header', async () => {
+        // GIVEN
+        labelServiceStub.retrieve.mockResolvedValue({ headers: {}, data: [labelSample] });
+        const wrapper = shallowMount(Label, { global: mountOptions });
+        await flushPromises();
+
+        // WHEN
+        await wrapper.find('th button').trigger('click');
+        // The order is kept in the route, which the click navigates.
+        await flushPromises();
+
+        // THEN
+        expect(wrapper.vm.propOrder).toBe('id');
+        expect(wrapper.find('th').attributes('aria-sort')).toBe('descending');
+      });
+    });
+
+    describe('Actions', () => {
+      it('Should handle the actions of the list', async () => {
+        // GIVEN
+        labelServiceStub.retrieve.mockResolvedValue({ headers: {}, data: [labelSample] });
+        labelServiceStub.delete.mockResolvedValue({});
+        const wrapper = shallowMount(Label, { global: mountOptions });
+        await flushPromises();
+
+        // WHEN
+        await triggerAll(wrapper, 'button, th, a', 'click');
+        // A second click on a column reverses its order.
+        await triggerAll(wrapper, 'th button', 'click');
+        await flushPromises();
+
+        // THEN
+        expect(labelServiceStub.retrieve.mock.calls.length).toBeGreaterThan(1);
+        // The last entity of the list is deleted.
+        expect(labelServiceStub.delete).toHaveBeenCalledWith(4199);
+      });
+    });
+
+    describe('Errors and defaults', () => {
+      it('Should show the error of a failed load', async () => {
+        // GIVEN
+        labelServiceStub.retrieve.mockRejectedValue({ response: { status: 500 } });
+        const showHttpError = vi.spyOn(alertService, 'showHttpError').mockImplementation(() => {});
+
+        // WHEN
+        shallowMount(Label, { global: mountOptions });
+        await flushPromises();
+
+        // THEN
+        expect(showHttpError).toHaveBeenCalledWith({ status: 500 });
+      });
+
+      it('Should use the default service', async () => {
+        // GIVEN
+        const get = vi.spyOn(axios, 'get').mockResolvedValue({ headers: {}, data: [] });
+
+        // WHEN
+        const wrapper = shallowMount(Label, {
+          global: { ...mountOptions, provide: {}, plugins: [...(mountOptions?.plugins ?? []), createBootstrap()] },
+        });
+        await flushPromises();
+
+        // THEN
+        expect(wrapper.vm.labels).toEqual([]);
+        expect(get).toHaveBeenCalled();
+        get.mockRestore();
       });
     });
   });
